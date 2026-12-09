@@ -62,7 +62,13 @@ grep -q 'Apache License' "$ROOT/LICENSE"
 
 skill="$(cat "$ROOT/skills/ui-sdk-react-components/SKILL.md")"
 printf '%s\n' "$skill" | grep -q 'name: ui-sdk-react-components' || { echo "skill name missing"; exit 1; }
-printf '%s\n' "$skill" | grep -q '54 component pages' || { echo "skill count sentence missing"; exit 1; }
+printf '%s\n' "$skill" | grep -q '55 components, hooks' || { echo "skill description count missing"; exit 1; }
+printf '%s\n' "$skill" | grep -q '55 component pages' || { echo "skill count sentence missing"; exit 1; }
+printf '%s\n' "$skill" | grep -q '780 KB' || { echo "skill size sentence missing"; exit 1; }
+if printf '%s\n' "$skill" | grep -q '54'; then
+  echo "skill still says 54"
+  exit 1
+fi
 printf '%s\n' "$skill" | grep -q '0.1.0-beta.24' || { echo "skill version missing"; exit 1; }
 
 notice="$(cat "$ROOT/NOTICE.md")"
