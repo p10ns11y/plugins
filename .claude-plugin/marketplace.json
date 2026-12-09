@@ -125,6 +125,11 @@
       "source": "./tstack"
     },
     {
+      "name": "ui-sdk",
+      "description": "Vendored Vercel ui-sdk skill for interfaces in React, Vue, Svelte, Solid, or web components, including a component the library does not ship. Apache-2.0.",
+      "source": "./ui-sdk"
+    },
+    {
       "name": "uncertainty-laws",
       "description": "Four napkin probability laws for decisions under uncertainty: expected value, base rates, variance/ruin, Kelly. Honest fog-breaking for finance, wealth, and life. Links to mission-map for path vs bet-size.",
       "source": "./uncertainty-laws"

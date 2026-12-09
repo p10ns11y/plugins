@@ -1,0 +1,19 @@
+{
+  "name": "ui-sdk",
+  "version": "0.1.0",
+  "description": "Vendored Vercel ui-sdk skill for interfaces in React, Vue, Svelte, Solid, or web components, including a component the library does not ship. Apache-2.0.",
+  "author": {
+    "name": "Vercel"
+  },
+  "homepage": "https://github.com/p10ns11y/plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "ui-sdk",
+    "vercel",
+    "react",
+    "vue",
+    "svelte",
+    "solid",
+    "web-components"
+  ]
+}

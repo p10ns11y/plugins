@@ -91,6 +91,7 @@ This marketplace is the control plane beside pstack and [Matt Pocock's skills](h
 | **context-ignite** | Spec (prune, then synthesis), policy (skills-repo URLs stay canonical; fusion-sage is not copied), and a before/after on the pull request. [context-ignite/README.md](context-ignite/README.md) | `/context-ignite` |
 | **dependency-harden** | Dependency security, upgrades, allowBuilds, IDE deps, and a hardened devcontainer. Skills-repo URLs stay canonical for intelli-route. [dependency-harden/README.md](dependency-harden/README.md) | `/dependency-harden` `/devcontainer` |
 | **ai-flow-audit** | Free kit: waste ledger, myth cards, irreversible checks, frontline interviews, fictional worked example | `/ai-flow-audit` |
+| **ui-sdk** | Vendored Vercel ui-sdk skill for interfaces in React, Vue, Svelte, Solid, or web components. Apache-2.0. [ui-sdk/README.md](ui-sdk/README.md) | `/ui-sdk` |
 
 ---
 
@@ -150,6 +151,18 @@ grok plugin install ai-flow-audit --trust
 ```
 
 See [ai-flow-audit/README.md](ai-flow-audit/README.md).
+
+## ui-sdk
+
+Vendored [ui-sdk](https://github.com/vercel-labs/ui/tree/c0159a7b85296523d00d1b33225af871ec8062c1/packages/core/skills/ui-sdk) skill (Vercel, Apache-2.0) at commit `c0159a7b85296523d00d1b33225af871ec8062c1`.
+
+```bash
+grok plugin install ui-sdk --trust
+# slash: /ui-sdk
+# upstream installer: npx skills@latest add vercel-labs/ui --skill ui-sdk
+```
+
+See [ui-sdk/README.md](ui-sdk/README.md) and [ui-sdk/NOTICE.md](ui-sdk/NOTICE.md).
 
 ## odysseus-navigator
 
