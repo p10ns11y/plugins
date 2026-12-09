@@ -130,6 +130,11 @@
       "source": "./ui-sdk"
     },
     {
+      "name": "ui-sdk-react-components",
+      "description": "Offline React component pages for @ui-sdk/react 0.1.0-beta.24, for the ui-sdk skill when a project has no installed docs. Apache-2.0.",
+      "source": "./ui-sdk-react-components"
+    },
+    {
       "name": "uncertainty-laws",
       "description": "Four napkin probability laws for decisions under uncertainty: expected value, base rates, variance/ruin, Kelly. Honest fog-breaking for finance, wealth, and life. Links to mission-map for path vs bet-size.",
       "source": "./uncertainty-laws"

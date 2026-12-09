@@ -1,6 +1,6 @@
 {
   "name": "p10ns11y-plugins",
-  "description": "Grok Build plugins: ai-flow-audit, aihero-map, arch-machine, concordance, context-ignite, control-plane, craft, dependency-harden, eva-emptiness, intelli-route, layout-content-view, live-engine, michelin-kitchen, mission-map, odysseus-navigator, premflow, pstack-map, pulse-memory, si, split-machine, steer-accel, steer-log, trust-stack, tstack, ui-sdk, uncertainty-laws",
+  "description": "Grok Build plugins: ai-flow-audit, aihero-map, arch-machine, concordance, context-ignite, control-plane, craft, dependency-harden, eva-emptiness, intelli-route, layout-content-view, live-engine, michelin-kitchen, mission-map, odysseus-navigator, premflow, pstack-map, pulse-memory, si, split-machine, steer-accel, steer-log, trust-stack, tstack, ui-sdk, ui-sdk-react-components, uncertainty-laws",
   "owner": {
     "name": "p10ns11y"
   },
@@ -425,6 +425,23 @@
         "svelte",
         "solid",
         "web-components"
+      ]
+    },
+    {
+      "name": "ui-sdk-react-components",
+      "description": "Offline React component pages for @ui-sdk/react 0.1.0-beta.24, for the ui-sdk skill when a project has no installed docs. Apache-2.0.",
+      "category": "development",
+      "source": {
+        "type": "local",
+        "path": "./ui-sdk-react-components"
+      },
+      "homepage": "https://github.com/p10ns11y/plugins",
+      "keywords": [
+        "ui-sdk",
+        "react",
+        "vercel",
+        "components",
+        "docs"
       ]
     },
     {

@@ -92,6 +92,7 @@ This marketplace is the control plane beside pstack and [Matt Pocock's skills](h
 | **dependency-harden** | Dependency security, upgrades, allowBuilds, IDE deps, and a hardened devcontainer. Skills-repo URLs stay canonical for intelli-route. [dependency-harden/README.md](dependency-harden/README.md) | `/dependency-harden` `/devcontainer` |
 | **ai-flow-audit** | Free kit: waste ledger, myth cards, irreversible checks, frontline interviews, fictional worked example | `/ai-flow-audit` |
 | **ui-sdk** | Vendored Vercel ui-sdk skill for interfaces in React, Vue, Svelte, Solid, or web components. Apache-2.0. [ui-sdk/README.md](ui-sdk/README.md) | `/ui-sdk` |
+| **ui-sdk-react-components** | Offline pages for `@ui-sdk/react` 0.1.0-beta.24 when a project has no installed docs. Apache-2.0. [ui-sdk-react-components/README.md](ui-sdk-react-components/README.md) | `/ui-sdk-react-components` |
 
 ---
 
@@ -163,6 +164,17 @@ grok plugin install ui-sdk --trust
 ```
 
 See [ui-sdk/README.md](ui-sdk/README.md) and [ui-sdk/NOTICE.md](ui-sdk/NOTICE.md).
+
+## ui-sdk-react-components
+
+Offline pages from npm `@ui-sdk/react@0.1.0-beta.24` (vercel-labs/ui, Apache-2.0) for the `ui-sdk` skill when a project has no installed docs.
+
+```bash
+grok plugin install ui-sdk-react-components --trust
+# slash: /ui-sdk-react-components
+```
+
+See [ui-sdk-react-components/README.md](ui-sdk-react-components/README.md) and [ui-sdk-react-components/NOTICE.md](ui-sdk-react-components/NOTICE.md).
 
 ## odysseus-navigator
 
