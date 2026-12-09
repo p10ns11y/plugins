@@ -29,7 +29,9 @@ jobs:
       - name: Check flow laws
         run: bash flows/test/bend-critical.sh
       - name: Check relative links
-        run: python3 scripts/check-links.py
+        run: |
+          python3 scripts/ci/test-check-links.py
+          python3 scripts/check-links.py
       - name: Check catalog drift
         run: python3 scripts/gen-catalogs.py --check
       - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0

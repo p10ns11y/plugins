@@ -7,6 +7,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMES = ("http", "https", "mailto", "ftp")
+# Copied third-party docs. Their examples contain `](`, which this scan reads as a link.
+VENDORED_DOC_PREFIXES = (
+    "ui-sdk-react-components/skills/ui-sdk-react-components/docs/",
+)
+
+
+def vendored_doc(rel: str) -> bool:
+    return rel.startswith(VENDORED_DOC_PREFIXES)
 
 
 def markdown_files(root: Path):
@@ -56,16 +64,23 @@ def exists(md_path: Path, href: str) -> bool:
     return target.exists()
 
 
-def main() -> int:
+def collect_misses(root: Path) -> list[str]:
     misses = []
-    for md_path in markdown_files(ROOT):
+    for md_path in markdown_files(root):
+        rel = md_path.relative_to(root).as_posix()
+        if vendored_doc(rel):
+            continue
         text = md_path.read_text(encoding="utf-8", errors="surrogateescape")
-        rel = md_path.relative_to(ROOT).as_posix()
         for line, href in link_targets(text):
             if kind(href) != "relative":
                 continue
             if not exists(md_path, href):
                 misses.append(f"{rel}:{line} {href}")
+    return misses
+
+
+def main() -> int:
+    misses = collect_misses(ROOT)
     for miss in misses:
         print(miss)
     return 1 if misses else 0
