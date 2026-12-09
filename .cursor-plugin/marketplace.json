@@ -4,7 +4,7 @@
     "name": "p10ns11y"
   },
   "metadata": {
-    "description": "Grok Build plugins: ai-flow-audit, aihero-map, arch-machine, concordance, context-ignite, control-plane, craft, dependency-harden, eva-emptiness, intelli-route, layout-content-view, live-engine, michelin-kitchen, mission-map, odysseus-navigator, premflow, pstack-map, pulse-memory, si, split-machine, steer-accel, steer-log, trust-stack, tstack, uncertainty-laws"
+    "description": "Grok Build plugins: ai-flow-audit, aihero-map, arch-machine, concordance, context-ignite, control-plane, craft, dependency-harden, eva-emptiness, intelli-route, layout-content-view, live-engine, michelin-kitchen, mission-map, odysseus-navigator, premflow, pstack-map, pulse-memory, si, split-machine, steer-accel, steer-log, trust-stack, tstack, ui-sdk, ui-sdk-react-components, uncertainty-laws"
   },
   "plugins": [
     {
@@ -126,6 +126,16 @@
       "name": "tstack",
       "source": "tstack",
       "description": "Tomato stack: paces the person in focus blocks. Shared SQLite state for the loop. Loads house plugins; copies none. Premflow only when its CLI is on PATH."
+    },
+    {
+      "name": "ui-sdk",
+      "source": "ui-sdk",
+      "description": "Vendored Vercel ui-sdk skill for interfaces in React, Vue, Svelte, Solid, or web components, including a component the library does not ship. Apache-2.0."
+    },
+    {
+      "name": "ui-sdk-react-components",
+      "source": "ui-sdk-react-components",
+      "description": "Offline React component pages for @ui-sdk/react 0.1.0-beta.24, for the ui-sdk skill when a project has no installed docs. Apache-2.0."
     },
     {
       "name": "uncertainty-laws",
