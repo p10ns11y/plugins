@@ -14,7 +14,7 @@ Host adaptation of [intelli-route bot card](https://github.com/p10ns11y/plugins/
 Quick answers, reactions, status lookups, group-chat turns with nothing to add. Routing is for asks that need more than two rounds of work.
 
 ## One body
-On a routed ask, load `one-organism` for shared mode and perfusion. Count it toward the four-load cap. If the cap is tight, keep `one-organism` and drop the weakest extra signal.
+On a routed ask, load [`live-engine`](../../live-engine/skills/live-engine/SKILL.md) for shared mode and perfusion. Count it toward the four-load cap. If the cap is tight, keep `live-engine` and drop the weakest extra signal.
 
 ## Classify (first match wins)
 1. Paste or dump with no single ask: rewrite as one Feed (control-feeder), then classify the Feed.
