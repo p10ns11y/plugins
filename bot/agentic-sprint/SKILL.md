@@ -50,6 +50,3 @@ Target: the first screen a user lands on (prompt onto a near-empty canvas).
 - Spec gaps closed as sprint inputs (example): a hand-written component registry listed as dropped is re-marked as kept, as the starting A2UI component catalog; leftover "stage" wording in the acceptance criteria and app sheet is replaced with "board chrome".
 - Sketch: three takes on the empty-canvas start; Decide picks one; Prototype ships a preview; Test with the design reviewer, two personas and one real person.
 - Done: preview link plus findings plus the owner's next-move call.
-
-## Credit
-The five-day sprint shape is adapted from *Sprint* by Jake Knapp (with John Zeratsky and Braden Kowitz). Ideas and structure only, no text reused.

@@ -1,5 +1,5 @@
 ---
-name: Grok Build consultant pass
+name: grok-build-consultant-pass
 description: >-
   Use when launching short consultant coding passes with Grok Build on the
   laptop until a stated deadline.

@@ -1,5 +1,5 @@
 ---
-name: Apply response watch
+name: apply-response-watch
 description: >-
   use this right after an apply submits, and on every hiring-mail check —
   confirm ATS mail, keep the watch list, write reject/feedback into SoT, and

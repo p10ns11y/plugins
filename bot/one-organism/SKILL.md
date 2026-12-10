@@ -1,5 +1,5 @@
 ---
-name: One organism
+name: one-organism
 description: >-
   Use this when coordinating non-trivial work as one body: pick a mode, flood
   the live context with one verified pulse (not a dump), use existing

@@ -8,7 +8,7 @@ description: >-
 ---
 # intelli-route on the owner's bot
 
-Host adaptation of [intelli-route bot card](https://github.com/p10ns11y/plugins/blob/main/intelli-route/bot/intelli-route.md) (contract: `intelli-route/manifest.json`, max 4 loads). Credit Lauren Tan / pstack MIT when a pstack playbook runs.
+Host adaptation of [intelli-route bot card](https://github.com/p10ns11y/plugins/blob/main/intelli-route/bot/intelli-route.md) (contract: `intelli-route/manifest.json`, max 4 loads).
 
 ## When to skip
 Quick answers, reactions, status lookups, group-chat turns with nothing to add. Routing is for asks that need more than two rounds of work.
