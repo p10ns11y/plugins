@@ -93,6 +93,7 @@ This marketplace is the control plane beside pstack and [Matt Pocock's skills](h
 | **ai-flow-audit** | Free kit: waste ledger, myth cards, irreversible checks, frontline interviews, fictional worked example | `/ai-flow-audit` |
 | **ui-sdk** | Vendored Vercel ui-sdk skill for interfaces in React, Vue, Svelte, Solid, or web components. Apache-2.0. [ui-sdk/README.md](ui-sdk/README.md) | `/ui-sdk` |
 | **ui-sdk-react-components** | Offline pages for `@ui-sdk/react` 0.1.0-beta.24 when a project has no installed docs. Apache-2.0. [ui-sdk-react-components/README.md](ui-sdk-react-components/README.md) | `/ui-sdk-react-components` |
+| **bot** | Skills for the owner's assistant bots: coordination, handoff, routines, and public-repo hygiene. Not a marketplace plugin. [bot/README.md](bot/README.md) | `bot/<skill>/SKILL.md` |
 
 ---
 
