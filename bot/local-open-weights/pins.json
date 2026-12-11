@@ -35,7 +35,7 @@
       "reranker",
       "speech"
     ],
-    "heavy-laptop": [
+    "heavy-local": [
       "ornith",
       "hence",
       "gemma"
@@ -61,7 +61,7 @@
       "torch": "cpu",
       "speech": "onnx",
       "reranker": "quantized",
-      "default_profile": "heavy-laptop"
+      "default_profile": "heavy-local"
     }
   },
   "llama": {

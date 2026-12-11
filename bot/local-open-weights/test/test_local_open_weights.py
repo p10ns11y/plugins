@@ -102,6 +102,7 @@ class PinsTest(unittest.TestCase):
         self.assertNotIn("paddleocr", [item["id"] for item in box["models"]])
         self.assertEqual(box["torch"], "cpu")
         heavy = plan("laptop-1", None, 16 * GIB, free, False, "auto", pins)
+        self.assertEqual(heavy["profile"], "heavy-local")
         names = [item["id"] for item in heavy["models"]]
         self.assertEqual(names, ["ornith", "hence"])
         self.assertTrue(any("22 GiB" in note for note in heavy["notes"]))

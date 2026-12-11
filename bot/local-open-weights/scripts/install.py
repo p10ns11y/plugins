@@ -41,7 +41,7 @@ CHECKS = [
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Install pinned local open-weight models")
     parser.add_argument("--target", required=True, choices=("box", "mac-mini", "laptop-1"))
-    parser.add_argument("--profile", choices=("light-services", "cpu-box", "heavy-laptop"))
+    parser.add_argument("--profile", choices=("light-services", "cpu-box", "heavy-local"))
     parser.add_argument("--models-dir", type=Path)
     parser.add_argument("--with-layout", action="store_true")
     parser.add_argument("--gemma", choices=("auto", "yes", "no"), default="auto")

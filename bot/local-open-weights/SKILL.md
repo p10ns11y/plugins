@@ -20,7 +20,7 @@ A new machine or account needs the same local models that were checked on box, m
 |---|---|---|
 | light-services | MiniCPM5-2B Q4_K_M, harrier-oss-v1-0.6b, multilingual reranker, PaddleOCR-VL-1.8 GGUF, Swedish speech | mac-mini |
 | cpu-box | MiniCPM, harrier, the reranker, and speech | box |
-| heavy-laptop | Ornith-1.5-9B and Hence-mini 4B, plus Gemma 4 12B when memory is at least 22 GiB | laptop-1 |
+| heavy-local | Ornith-1.5-9B and Hence-mini 4B, plus Gemma 4 12B when memory is at least 22 GiB | laptop-1 |
 
 Speech on box and laptop-1 is `KlangAI/pianissimo-sv-onnx` at `63730c6021234f26b9bbae9a07a04fec39e7a52e` with onnx-asr 0.13.0. On mac-mini it is `KlangAI/pianissimo-sv-mlx-8bit` at `7b4d528bfb7ce3c66e2a187904f8d86ac39bc6de` with mlx 0.32.5 and parakeet-mlx 0.5.2. The reranker on mac-mini is the fp32 ONNX file. box and laptop-1 use the quantised ONNX file.
 
