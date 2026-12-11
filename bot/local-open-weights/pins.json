@@ -1,0 +1,607 @@
+{
+  "bind_host": "127.0.0.1",
+  "disk_floor_bytes": 10737418240,
+  "small_machine_bytes": 21474836480,
+  "gemma_min_bytes": 23622320128,
+  "cpu_wheel_index": "https://download.pytorch.org/whl/cpu",
+  "refused_suffixes": [
+    ".py",
+    ".nemo",
+    ".bin",
+    ".pt",
+    ".pth",
+    ".pkl",
+    ".pickle",
+    ".data"
+  ],
+  "refused": [
+    {
+      "repo": "KlangAI/pianissimo-sv",
+      "revision": "b087ed21fd3d0e8bf8aee4495b7352b03ce23c29",
+      "reason": "Ships only a .nemo file, which is a torch pickle. Use KlangAI/pianissimo-sv-onnx or KlangAI/pianissimo-sv-mlx-8bit."
+    }
+  ],
+  "profiles": {
+    "light-services": [
+      "minicpm",
+      "harrier",
+      "reranker",
+      "paddleocr",
+      "speech"
+    ],
+    "cpu-box": [
+      "minicpm",
+      "harrier",
+      "reranker",
+      "speech"
+    ],
+    "heavy-local": [
+      "ornith",
+      "hence",
+      "gemma"
+    ]
+  },
+  "targets": {
+    "box": {
+      "llama": "cpu",
+      "torch": "cpu",
+      "speech": "onnx",
+      "reranker": "quantized",
+      "default_profile": "cpu-box"
+    },
+    "mac-mini": {
+      "llama": "metal",
+      "torch": "mps",
+      "speech": "mlx",
+      "reranker": "fp32",
+      "default_profile": "light-services"
+    },
+    "laptop-1": {
+      "llama": "vulkan",
+      "torch": "cpu",
+      "speech": "onnx",
+      "reranker": "quantized",
+      "default_profile": "heavy-local"
+    }
+  },
+  "llama": {
+    "repo": "ggml-org/llama.cpp",
+    "tag": "b13171",
+    "commit": "88405c1afe4557e6e90e078650d94d61a3a568aa",
+    "builds": {
+      "cpu": {
+        "file": "llama-b13171-bin-ubuntu-x64.tar.gz",
+        "size": 23947989,
+        "sha256": "9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b"
+      },
+      "vulkan": {
+        "file": "llama-b13171-bin-ubuntu-vulkan-x64.tar.gz",
+        "size": 36947787,
+        "sha256": "40233e459624654c2d05cc4e43df51c3072be4ac255e3d83e69380fe1a2708b0"
+      },
+      "metal": {
+        "file": "llama-b13171-bin-macos-arm64.tar.gz",
+        "size": 17281988,
+        "sha256": "2aabc6be47f7287c30c734c6af2118a765b8e1db17bde84af3a34c134561d84b"
+      }
+    }
+  },
+  "models": {
+    "minicpm": {
+      "repo": "openbmb/MiniCPM5-2B-GGUF",
+      "revision": "8ad02b786ab81e33d465e1c80562640c55ab2877",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "MiniCPM5-2B-Q4_K_M.gguf",
+          "size": 1561318368,
+          "sha256": "ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd",
+          "kind": "lfs"
+        }
+      ]
+    },
+    "harrier": {
+      "repo": "microsoft/harrier-oss-v1-0.6b",
+      "revision": "f9b9dc8d367d443f2479d27aa5d8d2850c0774ee",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "size": 1192133232,
+          "sha256": "6bb124227f33c3dbf7fbbd38119b2afa8be959e93666d3c9be7142b66708b66c",
+          "kind": "lfs"
+        },
+        {
+          "path": "config.json",
+          "size": 1355,
+          "git_blob_sha1": "db0369ca6ec6a17b3ccb1b31050cbcdfd6ea573f",
+          "kind": "git",
+          "sha256": "eb15983a1c7f53ecf3d3f1880e676a56967650b0c3c4ed2387c3851133f2d7ef"
+        },
+        {
+          "path": "config_sentence_transformers.json",
+          "size": 351,
+          "git_blob_sha1": "2d094bb77ecdfe35df5e10fdb2f08ceb384afdba",
+          "kind": "git",
+          "sha256": "ad2096929147368b5d0ba5322ea394d50911be4d348091c9f3b0ad06c3763d91"
+        },
+        {
+          "path": "modules.json",
+          "size": 349,
+          "git_blob_sha1": "952a9b81c0bfd99800fabf352f69c7ccd46c5e43",
+          "kind": "git",
+          "sha256": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf"
+        },
+        {
+          "path": "1_Pooling/config.json",
+          "size": 297,
+          "git_blob_sha1": "e1cde9c8752f2afcae01dc89fad8578afbcf5248",
+          "kind": "git",
+          "sha256": "7652a48b1c8ceb3f7d1c96e4b53d50b79231be6876f40e37534ecccdffbd5551"
+        },
+        {
+          "path": "tokenizer.json",
+          "size": 11423705,
+          "sha256": "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a",
+          "kind": "lfs"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "size": 5404,
+          "git_blob_sha1": "ddaf69808214a44fdd26d3785b66c1367c78277a",
+          "kind": "git",
+          "sha256": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0"
+        },
+        {
+          "path": "vocab.json",
+          "size": 2776833,
+          "git_blob_sha1": "4783fe10ac3adce15ac8f358ef5462739852c569",
+          "kind": "git",
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        },
+        {
+          "path": "merges.txt",
+          "size": 1671853,
+          "git_blob_sha1": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7",
+          "kind": "git",
+          "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+        },
+        {
+          "path": "added_tokens.json",
+          "size": 707,
+          "git_blob_sha1": "b54f9135e44c1e81047e8d05cb027af8bc039eed",
+          "kind": "git",
+          "sha256": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680"
+        },
+        {
+          "path": "special_tokens_map.json",
+          "size": 613,
+          "git_blob_sha1": "ac23c0aaa2434523c494330aeb79c58395378103",
+          "kind": "git",
+          "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+        },
+        {
+          "path": "chat_template.jinja",
+          "size": 4116,
+          "git_blob_sha1": "699ff8df401fe4788525e9c1f9b86a99eadd6230",
+          "kind": "git",
+          "sha256": "87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5"
+        }
+      ]
+    },
+    "reranker": {
+      "repo": "Horizon-Labs/multilingual-reranker-small",
+      "revision": "71cee4be46041e0d204350b57189e5903fe735e1",
+      "license": "Apache-2.0",
+      "common": [
+        {
+          "path": "config.json",
+          "size": 1995,
+          "git_blob_sha1": "0b7ae280309720a699fb1dacd2bf2972633c9d27",
+          "kind": "git",
+          "sha256": "e9fd043628cd796a364020164a7a6ca78d29b0ec5cf135464489f54110f4b1da"
+        },
+        {
+          "path": "tokenizer.json",
+          "size": 34363439,
+          "sha256": "7925f638b5444897efe3b4608eed56c1652f0ed39c2662c8302de1bc264c6088",
+          "kind": "lfs"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "size": 46440,
+          "git_blob_sha1": "9f755196cd8890b3d1bf9c1a9db9e4151456c19f",
+          "kind": "git",
+          "sha256": "ea349495764b24570b4560fe2e4a557e5c0a47e6bce782c2409b1d6445cf8633"
+        },
+        {
+          "path": "special_tokens_map.json",
+          "size": 636,
+          "git_blob_sha1": "8d6368f7e735fbe4781bf6e956b7c6ad0586df80",
+          "kind": "git",
+          "sha256": "baec30ea10906f16adb8c18af7a34023002c1746542612b8b41c9f09e1351351"
+        },
+        {
+          "path": "LICENSE",
+          "size": 11358,
+          "git_blob_sha1": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "kind": "git",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ],
+      "variants": {
+        "quantized": [
+          {
+            "path": "onnx/model_quantized.onnx",
+            "size": 268407694,
+            "sha256": "f913154682468bfe92d6a7e02ed4e994e548c112fddc74452b573b17c949046e",
+            "kind": "lfs"
+          }
+        ],
+        "fp32": [
+          {
+            "path": "onnx/model.onnx",
+            "size": 563099934,
+            "sha256": "dfc9f8faff4f8fdff033a20692d0b20807b1d3dd842106ebe01da315fa127f63",
+            "kind": "lfs"
+          }
+        ]
+      }
+    },
+    "paddleocr": {
+      "repo": "PaddlePaddle/PaddleOCR-VL-1.8-GGUF",
+      "revision": "160d75aebaf1c56c6bd3b8b195e14d2a2b9b52a2",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "PaddleOCR-VL-1.8-GGUF.gguf",
+          "size": 935768736,
+          "sha256": "01583c92c074f87c87b6b79f40097848fdc79c752eb312dd77dfed4af61414ac",
+          "kind": "lfs"
+        },
+        {
+          "path": "PaddleOCR-VL-1.8-GGUF-mmproj.gguf",
+          "size": 881770560,
+          "sha256": "7562bdda11508e21e988791409a01b2e65a7e7dd97d8ecd5baec475ec76ab567",
+          "kind": "lfs"
+        },
+        {
+          "path": "chat_template.jinja",
+          "size": 1831,
+          "git_blob_sha1": "2755cf9e4ff507cd56889585720934092b058513",
+          "kind": "git",
+          "sha256": "1369e43952c7a84e834be95732d65111e96cbefe30aa32a4826eca344f5ef939"
+        }
+      ]
+    },
+    "speech": {
+      "variants": {
+        "onnx": {
+          "repo": "KlangAI/pianissimo-sv-onnx",
+          "revision": "63730c6021234f26b9bbae9a07a04fec39e7a52e",
+          "license": "CC-BY-4.0",
+          "files": [
+            {
+              "path": "encoder-model.int8.onnx",
+              "size": 630313965,
+              "sha256": "13288a5f4f009bf6bf8a3260044d098f6922e8caf1c564521d4962fa5749f66c",
+              "kind": "lfs"
+            },
+            {
+              "path": "decoder_joint-model.int8.onnx",
+              "size": 30025652,
+              "sha256": "0f9213242acd8874f2717c5e3cdb888d4e7673ddf3abb9ee3a2fd2eaf0acdd03",
+              "kind": "lfs"
+            },
+            {
+              "path": "nemo128.onnx",
+              "size": 138824,
+              "sha256": "5b4a84c52eeaa615dc46d781cc7e4598f9b432184831d57493c48adcd01371a9",
+              "kind": "lfs"
+            },
+            {
+              "path": "vocab.txt",
+              "size": 93939,
+              "git_blob_sha1": "fc43e1c723e262df60b70e1919614417162d1fe2",
+              "kind": "git",
+              "sha256": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+            },
+            {
+              "path": "tokenizer.model",
+              "size": 360916,
+              "sha256": "eacec2b0a77f336d4a2ca4a25a7047575d3c2b74de47e997f4c205126ed3135e",
+              "kind": "lfs"
+            },
+            {
+              "path": "config.json",
+              "size": 116,
+              "git_blob_sha1": "62d10756acbf5c1082a1a41581a2423c86b037aa",
+              "kind": "git",
+              "sha256": "f19eee59d2ba995f6d5cdb164e30dd64d2a8b7ed0ce9f2198ab68a5467445694"
+            },
+            {
+              "path": "manifest.json",
+              "size": 3115,
+              "git_blob_sha1": "275b33442441d37a11c16288754f3d5f6d6cb8de",
+              "kind": "git",
+              "sha256": "b41b720dcf1d599ca41904e54475b953047035949e1463b47959550a1e0d5948"
+            }
+          ]
+        },
+        "mlx": {
+          "repo": "KlangAI/pianissimo-sv-mlx-8bit",
+          "revision": "7b4d528bfb7ce3c66e2a187904f8d86ac39bc6de",
+          "license": "CC-BY-4.0",
+          "files": [
+            {
+              "path": "model.safetensors",
+              "size": 758783094,
+              "sha256": "78cd0ee32077df9e13792175776564f80572d8c43e79b8807565a5d101f6ec2d",
+              "kind": "lfs"
+            },
+            {
+              "path": "config.json",
+              "size": 200943,
+              "git_blob_sha1": "75310223eed5b9f1e420b921488afb74f8e2bd90",
+              "kind": "git",
+              "sha256": "93895461c005ccae88cffbec31c7ad05b9f44635cf3958670123c53a370013c8"
+            },
+            {
+              "path": "manifest.json",
+              "size": 520,
+              "git_blob_sha1": "fc0a7c2cfaba356dcd947da88eadac193daa0028",
+              "kind": "git",
+              "sha256": "13bd87fbc77e10ce7ea31d9fa368371f3fb40f4686292c1cbdb0ee18c372d4ff"
+            },
+            {
+              "path": "tokenizer.model",
+              "size": 360916,
+              "sha256": "eacec2b0a77f336d4a2ca4a25a7047575d3c2b74de47e997f4c205126ed3135e",
+              "kind": "lfs"
+            }
+          ]
+        }
+      }
+    },
+    "hence": {
+      "repo": "ColineApp/hence-mini-4b",
+      "revision": "e83ef47c136bfed812e2443ed1e4f6bdd40b3822",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "gguf/hence-mini-4b-Q4_K_M.gguf",
+          "size": 2815884768,
+          "sha256": "e277cafddeea2fcfb9eed78c7e5e1af85dd6b2681bfa7e3126592ab554adbe0c",
+          "kind": "lfs"
+        }
+      ]
+    },
+    "ornith": {
+      "repo": "ornith-ai/Ornith-1.5-9B",
+      "revision": "489cb97981b8654bcfcf30ce1f94ed1b62e07b53",
+      "license": "MIT",
+      "quantize": "Q4_K_M",
+      "quant_work_bytes": 30000000000,
+      "files": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "size": 4911674496,
+          "sha256": "7cf17ccbef5108b40d3b5f6418d4ef1a1c2f2a9c96791be893f4d510cfa966e4",
+          "kind": "lfs"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "size": 4954211152,
+          "sha256": "d78128c42a7de727b3becbe25d78b3374729abc0635bbb822f66f675107df3c2",
+          "kind": "lfs"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "size": 4988356912,
+          "sha256": "5503caeb27904e56c5f8e4d62a37282da79ed41d6dc2da0ae57b135460c8cdf2",
+          "kind": "lfs"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "size": 4452061304,
+          "sha256": "d3faa4ac32ae58dca23480832953edf26f0016b65ac7e0702feeb59a6c73eb2b",
+          "kind": "lfs"
+        },
+        {
+          "path": "config.json",
+          "size": 2910,
+          "git_blob_sha1": "091d2e78dacb0839d62c4de2ff5fefeb3b1cebf9",
+          "kind": "git",
+          "sha256": "1f1b3751c38f16a63340df90a55e870bef0f0b2968d833825a605b7cf930a313"
+        },
+        {
+          "path": "model.safetensors.index.json",
+          "size": 70357,
+          "git_blob_sha1": "334a406b848fb6ecbc3a8286c71506d97f4e2e95",
+          "kind": "git",
+          "sha256": "d5c7fee99574e9a05f901282aee04fc4fc3dccf094a659df48c6b8e9f39109c3"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "size": 16710,
+          "git_blob_sha1": "eda48d3e75a8e59a8479ee4ec8b37f76e711d9c1",
+          "kind": "git",
+          "sha256": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8"
+        },
+        {
+          "path": "chat_template.jinja",
+          "size": 7593,
+          "git_blob_sha1": "f8cbff56ca4ff72471230af0dc9b286922be082f",
+          "kind": "git",
+          "sha256": "9dd2fbd270feaa1fbef2d4f634d7887c9c506e3bde140f8e7351c8944e8fd235"
+        },
+        {
+          "path": "tokenizer.json",
+          "size": 12807982,
+          "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+          "kind": "lfs"
+        },
+        {
+          "path": "preprocessor_config.json",
+          "size": 390,
+          "git_blob_sha1": "2ea84a437d448ff71b08df68fdd949d5cc4ebb64",
+          "kind": "git",
+          "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+        },
+        {
+          "path": "processor_config.json",
+          "size": 1191,
+          "git_blob_sha1": "33818c7f9e991ad735fd240209f4fa73e6c28c50",
+          "kind": "git",
+          "sha256": "d89ef49ce9cd37fbf510158e13c1ef063d9286411c1ec9049932dbe0487143b1"
+        },
+        {
+          "path": "video_preprocessor_config.json",
+          "size": 385,
+          "git_blob_sha1": "3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe",
+          "kind": "git",
+          "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13"
+        },
+        {
+          "path": "merges.txt",
+          "size": 3353259,
+          "git_blob_sha1": "a494e019ca1502219fd0128658b979e5f05ae8e8",
+          "kind": "git",
+          "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d"
+        },
+        {
+          "path": "vocab.json",
+          "size": 6722759,
+          "git_blob_sha1": "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176",
+          "kind": "git",
+          "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+        }
+      ]
+    },
+    "gemma": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "license": "Apache-2.0",
+      "quantize": "Q4_K_M",
+      "quant_work_bytes": 36000000000,
+      "needs_ram": true,
+      "files": [
+        {
+          "path": "model.safetensors",
+          "size": 23919549408,
+          "sha256": "5a84cb313260ac447237b890387116dfa8682e49a6b44bc585ae8353abbff18d",
+          "kind": "lfs"
+        },
+        {
+          "path": "config.json",
+          "size": 4423,
+          "git_blob_sha1": "324c841b79e36f42e27f08c572c327533469c859",
+          "kind": "git",
+          "sha256": "478c46e8d2c52d5c2d85bf67e3b3e8c90e7c9d91086cee27e3c267907e936bd9"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "size": 3089,
+          "git_blob_sha1": "6520cdc25462a5eba96fdac6d8cf3caa461feb35",
+          "kind": "git",
+          "sha256": "a62f4e85a47c0c136edaaa3a4f591fd6783717299a9def47e5ad03a49f6a5eb9"
+        },
+        {
+          "path": "chat_template.jinja",
+          "size": 18683,
+          "git_blob_sha1": "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd",
+          "kind": "git",
+          "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"
+        },
+        {
+          "path": "generation_config.json",
+          "size": 260,
+          "git_blob_sha1": "d09dccf1b9aee197ef72a6e88a1ceff74b842ff3",
+          "kind": "git",
+          "sha256": "a8349d9bd64cc5841297fcb5002f0fdc4749c473c8f1b10ea337f9ce4ee7014e"
+        },
+        {
+          "path": "processor_config.json",
+          "size": 1382,
+          "git_blob_sha1": "b889adcd78015bf5a0139438c5fb0b7067529a61",
+          "kind": "git",
+          "sha256": "6b938e76555b3e9946890770e1abcd442a4718f34041a58e8139dc8ad34545c9"
+        },
+        {
+          "path": "tokenizer.json",
+          "size": 32157161,
+          "sha256": "9788bdb6a021b3170357cd3587b5d622b1177561ad3c5bf43d73728fd71aeacb",
+          "kind": "lfs"
+        }
+      ]
+    },
+    "layout": {
+      "repo": "PaddlePaddle/PP-DocLayoutV4",
+      "revision": "d77d29861881a39d6ca2585a586c34d8e0caffb1",
+      "license": "Apache-2.0",
+      "optional": true,
+      "exception": "paddle",
+      "files": [
+        {
+          "path": "inference.pdiparams",
+          "size": 135557882,
+          "sha256": "7d05848c1c8639b11c550b3579c46050079489d1dceb236e84c373ba29cbcc8b",
+          "kind": "lfs"
+        },
+        {
+          "path": "inference.json",
+          "size": 1277796,
+          "git_blob_sha1": "59f65c92b86a4139e9e55a87d2dbf3362425adf8",
+          "kind": "git",
+          "sha256": "9c4cdcecfee996d8c3f209b896ed10171e5e82821e8de5fdeecdef8769a3793b"
+        },
+        {
+          "path": "inference.yml",
+          "size": 1482,
+          "git_blob_sha1": "78a2bc5a88434e63bc89dfa24610827c4d89e2fa",
+          "kind": "git",
+          "sha256": "12073ce49d0f7c96fc5ad5ebda2098267913b6b4a21fe453a9085765034ee408"
+        }
+      ],
+      "audit": {
+        "scanners": {
+          "picklescan": "exit 0, infected files 0, dangerous globals 0 on inference.pdiparams, inference.json, and inference.yml",
+          "modelscan": "exit 3, no issues, format skipped on inference.pdiparams, inference.json, and inference.yml"
+        },
+        "scanner_versions": {
+          "picklescan": "1.0.5",
+          "modelscan": "0.8.8"
+        },
+        "loader": "audit.py reads the bytes. No model loader opens this file.",
+        "observed_format": "inference.json is a Paddle PIR json program, inference.pdiparams is a binary parameter blob, and inference.yml is yaml. None of the three is a pickle.",
+        "can_execute_code": false,
+        "auditor": "automated audit by the local-open-weights scripts (picklescan and modelscan)",
+        "approved_by": "owner",
+        "approval_ref": "decision log 2026-12-11",
+        "reason": "PaddleOCR-VL 1.8 layout ships only as Paddle weights. The bytes are not a pickle and modelscan found no issue. Optional and hash-pinned."
+      }
+    }
+  },
+  "speech_clip": {
+    "repo": "rhasspy/piper-voices",
+    "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+    "license": "MIT",
+    "package": "piper-tts==1.9.1",
+    "phrase": "\u00e5 \u00e4 \u00f6 \u00e4r svenska",
+    "files": [
+      {
+        "path": "sv/sv_SE/nst/medium/sv_SE-nst-medium.onnx",
+        "size": 63104526,
+        "sha256": "df011f56825a59dd1efc080c38a65a1ef70407e60f63050e9246f43a3d7e471e",
+        "kind": "lfs"
+      },
+      {
+        "path": "sv/sv_SE/nst/medium/sv_SE-nst-medium.onnx.json",
+        "size": 4157,
+        "git_blob_sha1": "9766b9769436046a610a505fda925032e12a66b3",
+        "kind": "git",
+        "sha256": "d45dd74cbb4eca58694bf04a97e243044092476f28a55ae26424f0653086980a"
+      }
+    ]
+  }
+}
