@@ -90,10 +90,9 @@ def lock(root: Path, executable: bool) -> None:
 def install_python(venv: Path, torch_kind: str, pins: dict) -> str:
     subprocess.check_call([sys.executable, "-m", "venv", str(venv)])
     py = python_in(venv)
-    hashed = torch_kind != "cpu"
-    name = "requirements-mac.txt" if hashed else "requirements-linux.lock.txt"
+    name = "requirements-mac.txt" if torch_kind != "cpu" else "requirements-linux.lock.txt"
     requirements = ROOT / name
-    subprocess.check_call(pip_command(py, torch_kind, requirements, pins["cpu_wheel_index"], hashed))
+    subprocess.check_call(pip_command(py, torch_kind, requirements, pins["cpu_wheel_index"], True))
     freeze = subprocess.check_output([str(py), "-m", "pip", "freeze"], text=True)
     for line in freeze.splitlines():
         name = line.split("==", 1)[0].lower().replace("_", "-")

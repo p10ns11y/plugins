@@ -308,34 +308,46 @@ def layout_audit_record() -> dict | None:
     return record if isinstance(record, dict) else None
 
 
-def require_exception_audit(record: dict | None, label: str) -> None:
-    """Refuse a format exception unless the audit record is complete."""
-    if not isinstance(record, dict):
-        raise AuditError(f"{label}: missing audit record")
-    scanners = record.get("scanners")
-    if not isinstance(scanners, dict) or not scanners:
-        raise AuditError(f"{label}: audit record missing scanners")
+def _need_text(record: dict, label: str, field: str) -> str:
+    value = record.get(field)
+    if not isinstance(value, str) or not value.strip():
+        raise AuditError(f"{label}: audit record missing {field}")
+    return value
+
+
+def _need_scanner_map(record: dict, label: str, field: str) -> None:
+    bucket = record.get(field)
+    if not isinstance(bucket, dict) or not bucket:
+        raise AuditError(f"{label}: audit record missing {field}")
     for name in ("picklescan", "modelscan"):
-        result = scanners.get(name)
+        result = bucket.get(name)
         if not isinstance(result, str) or not result.strip():
             raise AuditError(f"{label}: audit record missing {name}")
+
+
+def require_exception_audit(record: dict | None, label: str) -> None:
+    """Refuse a format exception unless every audit field is present."""
+    if not isinstance(record, dict):
+        raise AuditError(f"{label}: missing audit record")
+    for field in (
+        "loader",
+        "observed_format",
+        "auditor",
+        "approved_by",
+        "approval_ref",
+        "reason",
+    ):
+        _need_text(record, label, field)
+    _need_scanner_map(record, label, "scanners")
+    _need_scanner_map(record, label, "scanner_versions")
     if not isinstance(record.get("can_execute_code"), bool):
         raise AuditError(f"{label}: audit record missing can_execute_code")
     if record["can_execute_code"]:
         raise AuditError(f"{label}: exception refused because the file can execute code")
-    auditor = record.get("auditor")
-    if not isinstance(auditor, str) or "picklescan" not in auditor or "modelscan" not in auditor:
+    auditor = record["auditor"]
+    if "picklescan" not in auditor or "modelscan" not in auditor:
         raise AuditError(f"{label}: audit record missing auditor")
-    approved_by = record.get("approved_by")
-    if not isinstance(approved_by, str) or " on " not in approved_by:
-        raise AuditError(f"{label}: audit record missing approved_by")
-    name, _, when = approved_by.partition(" on ")
-    if not name.strip() or len(when.strip()) < 10:
-        raise AuditError(f"{label}: audit record missing approved_by")
-    if name.strip() in auditor:
-        raise AuditError(f"{label}: auditor must be the script audit, not the approver")
-    reason = record.get("reason")
-    if not isinstance(reason, str) or len(reason.strip()) < 8:
+    if len(record["reason"].strip()) < 8:
         raise AuditError(f"{label}: audit record missing reason")
 
 

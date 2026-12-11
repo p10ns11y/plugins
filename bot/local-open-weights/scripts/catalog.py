@@ -59,27 +59,41 @@ def _repo_specs(model: dict) -> list[dict]:
     return specs
 
 
+def _check_revision(label: str, spec: dict, refused: set[str]) -> None:
+    if spec["repo"] in refused:
+        raise AuditError(f"{label}: refused repo {spec['repo']}")
+    revision = spec["revision"]
+    if len(revision) != 40 or any(ch not in "0123456789abcdef" for ch in revision):
+        raise AuditError(f"{label}: revision is not a full commit")
+
+
+def _check_file(pin: dict, suffixes: set[str]) -> None:
+    suffix = _suffix(pin["path"])
+    if suffix in suffixes or suffix not in ALLOWED_SUFFIXES:
+        raise AuditError(f"{pin['path']}: suffix is not allowed")
+    if ".." in pin["path"].split("/"):
+        raise AuditError(f"{pin['path']}: path escapes the repo")
+    digest = pin.get("sha256")
+    if not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+        raise AuditError(f"{pin['path']}: sha256 is required")
+    if pin["kind"] == "git" and len(pin["git_blob_sha1"]) != 40:
+        raise AuditError(f"{pin['path']}: git blob")
+
+
 def validate_pins(pins: dict) -> None:
     refused = {item["repo"] for item in pins["refused"]}
     suffixes = set(pins["refused_suffixes"])
     for model_id, model in pins["models"].items():
         for spec in _repo_specs(model):
-            if spec["repo"] in refused:
-                raise AuditError(f"{model_id}: refused repo {spec['repo']}")
-            revision = spec["revision"]
-            if len(revision) != 40 or any(ch not in "0123456789abcdef" for ch in revision):
-                raise AuditError(f"{model_id}: revision is not a full commit")
+            _check_revision(model_id, spec, refused)
         for pin in _file_pins(model):
-            suffix = _suffix(pin["path"])
-            if suffix in suffixes or suffix not in ALLOWED_SUFFIXES:
-                raise AuditError(f"{pin['path']}: suffix is not allowed")
-            if ".." in pin["path"].split("/"):
-                raise AuditError(f"{pin['path']}: path escapes the repo")
-            digest = pin.get("sha256")
-            if not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
-                raise AuditError(f"{pin['path']}: sha256 is required")
-            if pin["kind"] == "git" and len(pin["git_blob_sha1"]) != 40:
-                raise AuditError(f"{pin['path']}: git blob")
+            _check_file(pin, suffixes)
+    clip = pins.get("speech_clip")
+    if not isinstance(clip, dict) or not clip.get("files"):
+        raise AuditError("speech clip pins are missing")
+    _check_revision("speech_clip", clip, refused)
+    for pin in clip["files"]:
+        _check_file(pin, suffixes)
     for build in pins["llama"]["builds"].values():
         if len(build["sha256"]) != 64:
             raise AuditError("llama.cpp digest")

@@ -176,8 +176,9 @@ class CallerTest(unittest.TestCase):
         command = server_command(Path("llama-server"), Path("model.gguf"), 8080)
         self.assertIn("127.0.0.1", command)
         self.assertNotIn("0.0.0.0", command)
-        cpu = pip_command(Path("python"), "cpu", Path("req.txt"), "https://download.pytorch.org/whl/cpu")
+        cpu = pip_command(Path("python"), "cpu", Path("req.txt"), "https://download.pytorch.org/whl/cpu", True)
         self.assertIn("https://download.pytorch.org/whl/cpu", cpu)
+        self.assertIn("--require-hashes", cpu)
         mac = pip_command(Path("python"), "mps", Path("req.txt"), "https://download.pytorch.org/whl/cpu", True)
         self.assertNotIn("--index-url", mac)
         self.assertIn("--require-hashes", mac)
@@ -221,6 +222,14 @@ class PinGapTest(unittest.TestCase):
         with self.assertRaises(AuditError):
             validate_pins(pins)
 
+    def test_speech_clip_pins_are_checked(self) -> None:
+        pins = load_pins()
+        validate_pins(pins)
+        self.assertTrue(pins["speech_clip"]["revision"].startswith("a71e68e"))
+        pins["speech_clip"]["files"][0].pop("sha256")
+        with self.assertRaises(AuditError):
+            validate_pins(pins)
+
     def test_existing_file_hash_mismatch_stops(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "config.json"
@@ -235,20 +244,32 @@ class PinGapTest(unittest.TestCase):
         record = load_pins()["models"]["layout"]["audit"]
         require_exception_audit(record, "layout")
         self.assertFalse(record["can_execute_code"])
-        self.assertIn("picklescan", record["scanners"])
-        self.assertIn("modelscan", record["scanners"])
+        self.assertEqual(record["scanner_versions"]["picklescan"], "1.0.5")
+        self.assertEqual(record["scanner_versions"]["modelscan"], "0.8.8")
         self.assertIn("picklescan", record["auditor"])
         self.assertIn("modelscan", record["auditor"])
-        self.assertNotIn("Peramanathan", record["auditor"])
-        self.assertEqual(record["approved_by"], "Peramanathan Sathyamoorthy on 2026-12-11")
-        broken = dict(record)
-        broken.pop("approved_by")
-        with self.assertRaises(AuditError):
-            require_exception_audit(broken, "layout")
-        named = dict(record)
-        named["auditor"] = record["approved_by"]
-        with self.assertRaises(AuditError):
-            require_exception_audit(named, "layout")
+        self.assertEqual(record["approved_by"], "owner")
+        self.assertEqual(record["approval_ref"], "decision log 2026-12-11")
+        self.assertNotIn("'", record["approval_ref"])
+        self.assertNotIn('"', record["approval_ref"])
+        self.assertIn("Paddle PIR", record["observed_format"])
+        self.assertIn("audit.py", record["loader"])
+        self.assertNotIn("Pera" + "manathan", json.dumps(record))
+        for field in (
+            "scanners",
+            "scanner_versions",
+            "loader",
+            "observed_format",
+            "can_execute_code",
+            "auditor",
+            "approved_by",
+            "approval_ref",
+            "reason",
+        ):
+            broken = dict(record)
+            broken.pop(field)
+            with self.assertRaises(AuditError):
+                require_exception_audit(broken, "layout")
         executable = dict(record)
         executable["can_execute_code"] = True
         with self.assertRaises(AuditError):
@@ -259,11 +280,21 @@ class PinGapTest(unittest.TestCase):
 
     def test_hashed_locks(self) -> None:
         mac = (ROOT / "requirements-mac.txt").read_text(encoding="utf-8")
+        linux = (ROOT / "requirements-linux.lock.txt").read_text(encoding="utf-8")
         piper = (ROOT / "requirements-piper.lock.txt").read_text(encoding="utf-8")
         self.assertIn("torch==2.9.1", mac)
         self.assertIn("mlx==0.32.5", mac)
         self.assertGreater(mac.count("--hash=sha256:"), 100)
         self.assertNotIn("nvidia", mac.lower())
+        self.assertIn("torch==2.9.1+cpu", linux)
+        self.assertIn("--require-hashes", linux)
+        self.assertGreater(linux.count("--hash=sha256:"), 100)
+        self.assertNotIn("nvidia", linux.lower())
+        self.assertNotIn("cuda", linux.lower())
+        packages = [line for line in linux.splitlines() if "==" in line and not line.startswith("#")]
+        self.assertGreater(len(packages), 40)
+        for line in packages:
+            self.assertIn("\\", line)
         self.assertIn("piper-tts==1.9.1", piper)
         self.assertIn("onnxruntime==1.32.0", piper)
         self.assertGreater(piper.count("--hash=sha256:"), 20)

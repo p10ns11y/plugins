@@ -568,9 +568,16 @@
           "picklescan": "exit 0, infected files 0, dangerous globals 0 on inference.pdiparams, inference.json, and inference.yml",
           "modelscan": "exit 3, no issues, format skipped on inference.pdiparams, inference.json, and inference.yml"
         },
+        "scanner_versions": {
+          "picklescan": "1.0.5",
+          "modelscan": "0.8.8"
+        },
+        "loader": "audit.py reads the bytes. No model loader opens this file.",
+        "observed_format": "inference.json is a Paddle PIR json program, inference.pdiparams is a binary parameter blob, and inference.yml is yaml. None of the three is a pickle.",
         "can_execute_code": false,
         "auditor": "automated audit by the local-open-weights scripts (picklescan and modelscan)",
-        "approved_by": "Peramanathan Sathyamoorthy on 2026-12-11",
+        "approved_by": "owner",
+        "approval_ref": "decision log 2026-12-11",
         "reason": "PaddleOCR-VL 1.8 layout ships only as Paddle weights. The bytes are not a pickle and modelscan found no issue. Optional and hash-pinned."
       }
     }

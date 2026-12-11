@@ -33,7 +33,7 @@ Ornith and Gemma have no official GGUF. The heavy profile quantises them on the 
 3. Run [scripts/verify.sh](scripts/verify.sh). On a machine under 20 GiB it runs one model at a time. Each model gets pass or fail and seconds in `MANIFEST.md`.
 4. Optional layout file for PaddleOCR-VL: `--with-layout`. It is the paddle-format PP-DocLayoutV4 file, hash-pinned, and the letter check does not need it.
 
-Linux torch is the CPU-only wheel from `https://download.pytorch.org/whl/cpu`, using [requirements-linux.lock.txt](requirements-linux.lock.txt). mac-mini uses [requirements-mac.txt](requirements-mac.txt), a hashed lock of the full set, including MPS torch and onnxruntime 1.32.0. The speech clip uses [requirements-piper.lock.txt](requirements-piper.lock.txt).
+Linux torch is the CPU-only wheel from `https://download.pytorch.org/whl/cpu`, using [requirements-linux.lock.txt](requirements-linux.lock.txt), a hashed lock installed with `--require-hashes`. mac-mini uses [requirements-mac.txt](requirements-mac.txt), a hashed lock of the full set, including MPS torch and onnxruntime 1.32.0. The speech clip uses [requirements-piper.lock.txt](requirements-piper.lock.txt).
 
 ## Checks the scripts enforce
 
