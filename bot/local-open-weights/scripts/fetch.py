@@ -77,9 +77,12 @@ def match_pin_file(path: Path, pin: dict) -> str:
                 break
             digest.update(block)
     data_sha = digest.hexdigest()
+    pinned = pin.get("sha256")
+    if not isinstance(pinned, str) or len(pinned) != 64:
+        raise AuditError(f"{pin['path']}: sha256 is required")
+    if data_sha != pinned:
+        raise AuditError(f"{pin['path']}: sha256 does not match")
     if pin["kind"] == "lfs":
-        if data_sha != pin["sha256"]:
-            raise AuditError(f"{pin['path']}: sha256 does not match the LFS oid")
         return data_sha
     if pin["kind"] != "git":
         raise AuditError(f"{pin['path']}: unknown pin kind")
@@ -93,10 +96,21 @@ def match_pin_file(path: Path, pin: dict) -> str:
             blob.update(block)
     if blob.hexdigest() != pin["git_blob_sha1"]:
         raise AuditError(f"{pin['path']}: git blob sha1 does not match")
-    pinned = pin.get("sha256")
-    if pinned is not None and data_sha != pinned:
-        raise AuditError(f"{pin['path']}: sha256 does not match")
     return data_sha
+
+
+def require_existing(path: Path, pin: dict) -> str:
+    """Check a file that is already on disk. A mismatch stops the run."""
+    try:
+        digest = match_pin_file(path, pin)
+    except AuditError as exc:
+        raise AuditError(
+            f"{pin['path']} is already on disk and failed its hash. "
+            "Stopping so the change can be investigated. "
+            f"{exc}"
+        ) from exc
+    audit_path(path, pin["path"])
+    return digest
 
 
 def audit_path(path: Path, label: str) -> None:

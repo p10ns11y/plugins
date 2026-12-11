@@ -20,7 +20,7 @@ from fetch import (
     extract_tar,
     github_release_url,
     hf_url,
-    match_pin_file,
+    require_existing,
 )
 from manifest import render
 from serve import assert_user_dir, pip_command, server_command
@@ -90,8 +90,10 @@ def lock(root: Path, executable: bool) -> None:
 def install_python(venv: Path, torch_kind: str, pins: dict) -> str:
     subprocess.check_call([sys.executable, "-m", "venv", str(venv)])
     py = python_in(venv)
-    requirements = ROOT / ("requirements-linux.lock.txt" if torch_kind == "cpu" else "requirements-mac.txt")
-    subprocess.check_call(pip_command(py, torch_kind, requirements, pins["cpu_wheel_index"]))
+    hashed = torch_kind != "cpu"
+    name = "requirements-mac.txt" if hashed else "requirements-linux.lock.txt"
+    requirements = ROOT / name
+    subprocess.check_call(pip_command(py, torch_kind, requirements, pins["cpu_wheel_index"], hashed))
     freeze = subprocess.check_output([str(py), "-m", "pip", "freeze"], text=True)
     for line in freeze.splitlines():
         name = line.split("==", 1)[0].lower().replace("_", "-")
@@ -199,15 +201,8 @@ def fetch_spec(spec: dict, dest: Path, venv: Path, floor: int, exception: bool) 
     for pin in spec["files"]:
         target = dest / pin["path"]
         if target.exists():
-            try:
-                digest = match_pin_file(target, pin)
-                audit_path(target, pin["path"])
-            except AuditError:
-                target.unlink(missing_ok=True)
-                digest = ""
+            digest = require_existing(target, pin)
         else:
-            digest = ""
-        if not digest:
             digest = download_pinned(
                 hf_url(spec["repo"], spec["revision"], pin["path"]),
                 target,
@@ -273,7 +268,9 @@ def main(argv: list[str] | None = None) -> int:
         "kind": "lfs",
     }
     archive = runtimes / chosen["llama"]["file"]
-    if not archive.exists():
+    if archive.exists():
+        require_existing(archive, llama_pin)
+    else:
         download_pinned(
             github_release_url(pins["llama"]["repo"], pins["llama"]["tag"], chosen["llama"]["file"]),
             archive,
@@ -281,11 +278,10 @@ def main(argv: list[str] | None = None) -> int:
             free_bytes(runtimes if runtimes.exists() else root),
             pins["disk_floor_bytes"],
         )
-    else:
-        match_pin_file(archive, llama_pin)
     extract_root = runtimes / "llama-cpp"
-    if not extract_root.exists():
-        extract_tar(archive, extract_root)
+    if extract_root.exists():
+        shutil.rmtree(extract_root)
+    extract_tar(archive, extract_root)
     server = find_tool(extract_root, "llama-server")
     needs_source = any(item["spec"].get("quantize") for item in chosen["models"])
     quant_bin = find_tool(extract_root, "llama-quantize") if needs_source else None

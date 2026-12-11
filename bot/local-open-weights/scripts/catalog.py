@@ -75,8 +75,9 @@ def validate_pins(pins: dict) -> None:
                 raise AuditError(f"{pin['path']}: suffix is not allowed")
             if ".." in pin["path"].split("/"):
                 raise AuditError(f"{pin['path']}: path escapes the repo")
-            if pin["kind"] == "lfs" and len(pin["sha256"]) != 64:
-                raise AuditError(f"{pin['path']}: LFS sha256")
+            digest = pin.get("sha256")
+            if not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+                raise AuditError(f"{pin['path']}: sha256 is required")
             if pin["kind"] == "git" and len(pin["git_blob_sha1"]) != 40:
                 raise AuditError(f"{pin['path']}: git blob")
     for build in pins["llama"]["builds"].values():

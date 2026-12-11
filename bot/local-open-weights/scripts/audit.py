@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import struct
+from pathlib import Path
 from typing import Iterable
 
 STANDARD_ONNX_DOMAINS = {
@@ -52,23 +53,29 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def require_sha256(pin: dict) -> str:
+    """Every pin carries a content sha256. A missing digest is a hard failure."""
+    digest = pin.get("sha256")
+    if not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+        raise AuditError(f"{pin.get('path', 'pin')}: sha256 is required")
+    return digest
+
+
 def check_pin(data: bytes, pin: dict) -> str:
     """Return the content sha256 when the pin matches."""
+    pinned = require_sha256(pin)
     if len(data) != pin["size"]:
         raise AuditError(f"{pin['path']}: size {len(data)} != {pin['size']}")
     digest = sha256(data)
+    if digest != pinned:
+        raise AuditError(f"{pin['path']}: sha256 does not match")
     kind = pin["kind"]
     if kind == "lfs":
-        if digest != pin["sha256"]:
-            raise AuditError(f"{pin['path']}: sha256 does not match the LFS oid")
         return digest
     if kind == "git":
         blob = git_blob_sha1(data)
         if blob != pin["git_blob_sha1"]:
             raise AuditError(f"{pin['path']}: git blob sha1 does not match")
-        pinned = pin.get("sha256")
-        if pinned is not None and digest != pinned:
-            raise AuditError(f"{pin['path']}: sha256 does not match")
         return digest
     raise AuditError(f"{pin['path']}: unknown pin kind {kind}")
 
@@ -294,8 +301,42 @@ def _onnx_schema_ops() -> set[str]:
     return names
 
 
+def layout_audit_record() -> dict | None:
+    pins_path = Path(__file__).resolve().parents[1] / "pins.json"
+    pins = json.loads(pins_path.read_text(encoding="utf-8"))
+    record = pins.get("models", {}).get("layout", {}).get("audit")
+    return record if isinstance(record, dict) else None
+
+
+def require_exception_audit(record: dict | None, label: str) -> None:
+    """Refuse a format exception unless the audit record is complete."""
+    if not isinstance(record, dict):
+        raise AuditError(f"{label}: missing audit record")
+    scanners = record.get("scanners")
+    if not isinstance(scanners, dict) or not scanners:
+        raise AuditError(f"{label}: audit record missing scanners")
+    for name in ("picklescan", "modelscan"):
+        result = scanners.get(name)
+        if not isinstance(result, str) or not result.strip():
+            raise AuditError(f"{label}: audit record missing {name}")
+    if not isinstance(record.get("can_execute_code"), bool):
+        raise AuditError(f"{label}: audit record missing can_execute_code")
+    if record["can_execute_code"]:
+        raise AuditError(f"{label}: exception refused because the file can execute code")
+    auditor = record.get("auditor")
+    if not isinstance(auditor, str) or not auditor.strip():
+        raise AuditError(f"{label}: audit record missing auditor")
+    date = record.get("date")
+    if not isinstance(date, str) or len(date) < 10:
+        raise AuditError(f"{label}: audit record missing date")
+    reason = record.get("reason")
+    if not isinstance(reason, str) or len(reason.strip()) < 8:
+        raise AuditError(f"{label}: audit record missing reason")
+
+
 def audit_paddle(data: bytes, label: str) -> None:
-    """Approved format exception. Still refuse a pickle."""
+    """Approved format exception. Still refuse a pickle or a missing audit."""
+    require_exception_audit(layout_audit_record(), label)
     reject_pickle(data, label)
     if data.startswith(b"GGUF") or data.startswith(b"\x7b"):
         return

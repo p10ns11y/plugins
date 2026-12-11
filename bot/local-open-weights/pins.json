@@ -269,7 +269,8 @@
           "path": "chat_template.jinja",
           "size": 1831,
           "git_blob_sha1": "2755cf9e4ff507cd56889585720934092b058513",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "1369e43952c7a84e834be95732d65111e96cbefe30aa32a4826eca344f5ef939"
         }
       ]
     },
@@ -342,7 +343,8 @@
               "path": "config.json",
               "size": 200943,
               "git_blob_sha1": "75310223eed5b9f1e420b921488afb74f8e2bd90",
-              "kind": "git"
+              "kind": "git",
+              "sha256": "93895461c005ccae88cffbec31c7ad05b9f44635cf3958670123c53a370013c8"
             },
             {
               "path": "manifest.json",
@@ -409,25 +411,29 @@
           "path": "config.json",
           "size": 2910,
           "git_blob_sha1": "091d2e78dacb0839d62c4de2ff5fefeb3b1cebf9",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "1f1b3751c38f16a63340df90a55e870bef0f0b2968d833825a605b7cf930a313"
         },
         {
           "path": "model.safetensors.index.json",
           "size": 70357,
           "git_blob_sha1": "334a406b848fb6ecbc3a8286c71506d97f4e2e95",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "d5c7fee99574e9a05f901282aee04fc4fc3dccf094a659df48c6b8e9f39109c3"
         },
         {
           "path": "tokenizer_config.json",
           "size": 16710,
           "git_blob_sha1": "eda48d3e75a8e59a8479ee4ec8b37f76e711d9c1",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8"
         },
         {
           "path": "chat_template.jinja",
           "size": 7593,
           "git_blob_sha1": "f8cbff56ca4ff72471230af0dc9b286922be082f",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "9dd2fbd270feaa1fbef2d4f634d7887c9c506e3bde140f8e7351c8944e8fd235"
         },
         {
           "path": "tokenizer.json",
@@ -439,31 +445,36 @@
           "path": "preprocessor_config.json",
           "size": 390,
           "git_blob_sha1": "2ea84a437d448ff71b08df68fdd949d5cc4ebb64",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
         },
         {
           "path": "processor_config.json",
           "size": 1191,
           "git_blob_sha1": "33818c7f9e991ad735fd240209f4fa73e6c28c50",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "d89ef49ce9cd37fbf510158e13c1ef063d9286411c1ec9049932dbe0487143b1"
         },
         {
           "path": "video_preprocessor_config.json",
           "size": 385,
           "git_blob_sha1": "3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13"
         },
         {
           "path": "merges.txt",
           "size": 3353259,
           "git_blob_sha1": "a494e019ca1502219fd0128658b979e5f05ae8e8",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d"
         },
         {
           "path": "vocab.json",
           "size": 6722759,
           "git_blob_sha1": "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
         }
       ]
     },
@@ -485,31 +496,36 @@
           "path": "config.json",
           "size": 4423,
           "git_blob_sha1": "324c841b79e36f42e27f08c572c327533469c859",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "478c46e8d2c52d5c2d85bf67e3b3e8c90e7c9d91086cee27e3c267907e936bd9"
         },
         {
           "path": "tokenizer_config.json",
           "size": 3089,
           "git_blob_sha1": "6520cdc25462a5eba96fdac6d8cf3caa461feb35",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "a62f4e85a47c0c136edaaa3a4f591fd6783717299a9def47e5ad03a49f6a5eb9"
         },
         {
           "path": "chat_template.jinja",
           "size": 18683,
           "git_blob_sha1": "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"
         },
         {
           "path": "generation_config.json",
           "size": 260,
           "git_blob_sha1": "d09dccf1b9aee197ef72a6e88a1ceff74b842ff3",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "a8349d9bd64cc5841297fcb5002f0fdc4749c473c8f1b10ea337f9ce4ee7014e"
         },
         {
           "path": "processor_config.json",
           "size": 1382,
           "git_blob_sha1": "b889adcd78015bf5a0139438c5fb0b7067529a61",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "6b938e76555b3e9946890770e1abcd442a4718f34041a58e8139dc8ad34545c9"
         },
         {
           "path": "tokenizer.json",
@@ -536,15 +552,27 @@
           "path": "inference.json",
           "size": 1277796,
           "git_blob_sha1": "59f65c92b86a4139e9e55a87d2dbf3362425adf8",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "9c4cdcecfee996d8c3f209b896ed10171e5e82821e8de5fdeecdef8769a3793b"
         },
         {
           "path": "inference.yml",
           "size": 1482,
           "git_blob_sha1": "78a2bc5a88434e63bc89dfa24610827c4d89e2fa",
-          "kind": "git"
+          "kind": "git",
+          "sha256": "12073ce49d0f7c96fc5ad5ebda2098267913b6b4a21fe453a9085765034ee408"
         }
-      ]
+      ],
+      "audit": {
+        "scanners": {
+          "picklescan": "exit 0, infected files 0, dangerous globals 0 on inference.pdiparams, inference.json, and inference.yml",
+          "modelscan": "exit 3, no issues, format skipped on inference.pdiparams, inference.json, and inference.yml"
+        },
+        "can_execute_code": false,
+        "auditor": "Peramanathan Sathyamoorthy",
+        "date": "2026-12-11",
+        "reason": "PaddleOCR-VL 1.8 layout ships only as Paddle weights. The bytes are not a pickle and modelscan found no issue. Optional and hash-pinned."
+      }
     }
   },
   "speech_clip": {
@@ -564,7 +592,8 @@
         "path": "sv/sv_SE/nst/medium/sv_SE-nst-medium.onnx.json",
         "size": 4157,
         "git_blob_sha1": "9766b9769436046a610a505fda925032e12a66b3",
-        "kind": "git"
+        "kind": "git",
+        "sha256": "d45dd74cbb4eca58694bf04a97e243044092476f28a55ae26424f0653086980a"
       }
     ]
   }

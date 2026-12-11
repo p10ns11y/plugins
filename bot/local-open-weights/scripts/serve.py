@@ -39,8 +39,16 @@ def minicpm_body(prompt: str) -> dict:
     }
 
 
-def pip_command(python: Path, target_torch: str, requirements: Path, cpu_index: str) -> list[str]:
+def pip_command(
+    python: Path,
+    target_torch: str,
+    requirements: Path,
+    cpu_index: str,
+    require_hashes: bool = False,
+) -> list[str]:
     command = [str(python), "-m", "pip", "install"]
+    if require_hashes:
+        command.append("--require-hashes")
     if target_torch == "cpu":
         command.extend(["--index-url", cpu_index, "--extra-index-url", "https://pypi.org/simple"])
     command.extend(["-r", str(requirements)])

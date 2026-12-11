@@ -15,9 +15,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-from audit import AuditError
+from audit import AuditError, layout_audit_record, require_exception_audit
 from catalog import ROOT, load_pins
-from fetch import audit_path, download_pinned, hf_url
+from fetch import download_pinned, hf_url, require_existing
 from manifest import render
 from score import city_json, completion, letters, ranking, similarity, speech
 from serve import BIND_HOST, acquire_run_lock, minicpm_body, release_run_lock, server_command
@@ -172,7 +172,7 @@ def check_ocr(root: Path, server: Path) -> tuple[bool, str]:
     return letters(text), text
 
 
-def ensure_clip(root: Path, clip: Path | None, torch_kind: str, pins: dict) -> Path:
+def ensure_clip(root: Path, clip: Path | None, _torch_kind: str, pins: dict) -> Path:
     if clip is not None:
         return clip
     dest_dir = root / "clip"
@@ -180,7 +180,9 @@ def ensure_clip(root: Path, clip: Path | None, torch_kind: str, pins: dict) -> P
     spec = pins["speech_clip"]
     for pin in spec["files"]:
         target = dest_dir / Path(pin["path"]).name
-        if not target.exists():
+        if target.exists():
+            require_existing(target, pin)
+        else:
             download_pinned(
                 hf_url(spec["repo"], spec["revision"], pin["path"]),
                 target,
@@ -188,7 +190,6 @@ def ensure_clip(root: Path, clip: Path | None, torch_kind: str, pins: dict) -> P
                 shutil.disk_usage(root).free,
                 pins["disk_floor_bytes"],
             )
-        audit_path(target, pin["path"])
     wav = dest_dir / "phrase.wav"
     if wav.exists():
         return wav
@@ -196,14 +197,8 @@ def ensure_clip(root: Path, clip: Path | None, torch_kind: str, pins: dict) -> P
     py = venv / "bin" / "python"
     if not py.exists():
         subprocess.check_call([sys.executable, "-m", "venv", str(venv)])
-        index = pins["cpu_wheel_index"] if torch_kind == "cpu" else "https://pypi.org/simple"
-        req = dest_dir / "requirements.txt"
-        req.write_text(spec["package"] + "\n", encoding="utf-8")
-        command = [str(py), "-m", "pip", "install"]
-        if torch_kind == "cpu":
-            command.extend(["--index-url", index, "--extra-index-url", "https://pypi.org/simple"])
-        command.extend(["-r", str(req)])
-        subprocess.check_call(command)
+        lock = ROOT / "requirements-piper.lock.txt"
+        subprocess.check_call([str(py), "-m", "pip", "install", "--require-hashes", "-r", str(lock)])
     voice = dest_dir / "sv_SE-nst-medium.onnx"
     subprocess.run(
         [str(venv / "bin" / "piper"), "--model", str(voice), "--output_file", str(wav)],
@@ -278,6 +273,7 @@ def dispatch(root: Path, model_id: str, server: Path, clip: Path | None, pins: d
     if model_id == "gemma":
         return check_heavy(root, "gemma", "gemma-Q4_K_M.gguf", server)
     if model_id == "layout":
+        require_exception_audit(layout_audit_record(), "layout")
         return True, "hash-pinned format exception"
     raise AuditError(f"unknown model {model_id}")
 

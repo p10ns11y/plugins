@@ -10,9 +10,18 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from audit import AuditError, audit_gguf, audit_onnx, audit_safetensors, check_pin, git_blob_sha1
+from audit import (
+    AuditError,
+    audit_gguf,
+    audit_onnx,
+    audit_paddle,
+    audit_safetensors,
+    check_pin,
+    git_blob_sha1,
+    require_exception_audit,
+)
 from catalog import load_pins, plan, validate_pins
-from fetch import extract_tar
+from fetch import extract_tar, require_existing
 from manifest import POLICY, render
 from score import city_json, completion, letters, ranking, similarity, speech
 from serve import assert_user_dir, minicpm_body, pip_command, server_command
@@ -169,8 +178,9 @@ class CallerTest(unittest.TestCase):
         self.assertNotIn("0.0.0.0", command)
         cpu = pip_command(Path("python"), "cpu", Path("req.txt"), "https://download.pytorch.org/whl/cpu")
         self.assertIn("https://download.pytorch.org/whl/cpu", cpu)
-        mac = pip_command(Path("python"), "mps", Path("req.txt"), "https://download.pytorch.org/whl/cpu")
+        mac = pip_command(Path("python"), "mps", Path("req.txt"), "https://download.pytorch.org/whl/cpu", True)
         self.assertNotIn("--index-url", mac)
+        self.assertIn("--require-hashes", mac)
 
     def test_models_dir_stays_under_home(self) -> None:
         home = Path("/opt/home")
@@ -203,10 +213,63 @@ class CallerTest(unittest.TestCase):
         self.assertTrue(any("enable_thinking" in line for line in POLICY))
 
 
+class PinGapTest(unittest.TestCase):
+    def test_every_pin_has_sha256(self) -> None:
+        pins = load_pins()
+        validate_pins(pins)
+        pins["models"]["minicpm"]["files"][0].pop("sha256")
+        with self.assertRaises(AuditError):
+            validate_pins(pins)
+
+    def test_existing_file_hash_mismatch_stops(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "config.json"
+            path.write_bytes(b"changed")
+            pin = {"path": "config.json", "size": 7, "kind": "lfs", "sha256": "ab" * 32}
+            with self.assertRaises(AuditError) as caught:
+                require_existing(path, pin)
+            self.assertIn("already on disk", str(caught.exception))
+            self.assertTrue(path.exists())
+
+    def test_layout_audit_is_required(self) -> None:
+        record = load_pins()["models"]["layout"]["audit"]
+        require_exception_audit(record, "layout")
+        self.assertFalse(record["can_execute_code"])
+        self.assertIn("picklescan", record["scanners"])
+        self.assertIn("modelscan", record["scanners"])
+        broken = dict(record)
+        broken.pop("date")
+        with self.assertRaises(AuditError):
+            require_exception_audit(broken, "layout")
+        executable = dict(record)
+        executable["can_execute_code"] = True
+        with self.assertRaises(AuditError):
+            require_exception_audit(executable, "layout")
+        audit_paddle(b"paddle-weights-not-a-pickle", "inference.pdiparams")
+        with self.assertRaises(AuditError):
+            audit_paddle(b"\x80\x04junk", "inference.pdiparams")
+
+    def test_hashed_locks(self) -> None:
+        mac = (ROOT / "requirements-mac.txt").read_text(encoding="utf-8")
+        piper = (ROOT / "requirements-piper.lock.txt").read_text(encoding="utf-8")
+        self.assertIn("torch==2.9.1", mac)
+        self.assertIn("mlx==0.32.5", mac)
+        self.assertGreater(mac.count("--hash=sha256:"), 100)
+        self.assertNotIn("nvidia", mac.lower())
+        self.assertIn("piper-tts==1.9.1", piper)
+        self.assertIn("onnxruntime==1.32.0", piper)
+        self.assertGreater(piper.count("--hash=sha256:"), 20)
+
+
 class PublicTextTest(unittest.TestCase):
     def test_public_copy(self) -> None:
         banned_ai = []
-        for path in (ROOT / "SKILL.md", ROOT / "requirements-mac.txt", ROOT / "requirements-linux.lock.txt"):
+        for path in (
+            ROOT / "SKILL.md",
+            ROOT / "requirements-mac.txt",
+            ROOT / "requirements-linux.lock.txt",
+            ROOT / "requirements-piper.lock.txt",
+        ):
             text = path.read_text(encoding="utf-8")
             self.assertNotIn("/" + "workspace", text)
             self.assertNotIn("/" + "home/", text)
