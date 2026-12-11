@@ -569,8 +569,8 @@
           "modelscan": "exit 3, no issues, format skipped on inference.pdiparams, inference.json, and inference.yml"
         },
         "can_execute_code": false,
-        "auditor": "Peramanathan Sathyamoorthy",
-        "date": "2026-12-11",
+        "auditor": "automated audit by the local-open-weights scripts (picklescan and modelscan)",
+        "approved_by": "Peramanathan Sathyamoorthy on 2026-12-11",
         "reason": "PaddleOCR-VL 1.8 layout ships only as Paddle weights. The bytes are not a pickle and modelscan found no issue. Optional and hash-pinned."
       }
     }

@@ -237,10 +237,18 @@ class PinGapTest(unittest.TestCase):
         self.assertFalse(record["can_execute_code"])
         self.assertIn("picklescan", record["scanners"])
         self.assertIn("modelscan", record["scanners"])
+        self.assertIn("picklescan", record["auditor"])
+        self.assertIn("modelscan", record["auditor"])
+        self.assertNotIn("Peramanathan", record["auditor"])
+        self.assertEqual(record["approved_by"], "Peramanathan Sathyamoorthy on 2026-12-11")
         broken = dict(record)
-        broken.pop("date")
+        broken.pop("approved_by")
         with self.assertRaises(AuditError):
             require_exception_audit(broken, "layout")
+        named = dict(record)
+        named["auditor"] = record["approved_by"]
+        with self.assertRaises(AuditError):
+            require_exception_audit(named, "layout")
         executable = dict(record)
         executable["can_execute_code"] = True
         with self.assertRaises(AuditError):

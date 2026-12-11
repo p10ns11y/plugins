@@ -324,11 +324,16 @@ def require_exception_audit(record: dict | None, label: str) -> None:
     if record["can_execute_code"]:
         raise AuditError(f"{label}: exception refused because the file can execute code")
     auditor = record.get("auditor")
-    if not isinstance(auditor, str) or not auditor.strip():
+    if not isinstance(auditor, str) or "picklescan" not in auditor or "modelscan" not in auditor:
         raise AuditError(f"{label}: audit record missing auditor")
-    date = record.get("date")
-    if not isinstance(date, str) or len(date) < 10:
-        raise AuditError(f"{label}: audit record missing date")
+    approved_by = record.get("approved_by")
+    if not isinstance(approved_by, str) or " on " not in approved_by:
+        raise AuditError(f"{label}: audit record missing approved_by")
+    name, _, when = approved_by.partition(" on ")
+    if not name.strip() or len(when.strip()) < 10:
+        raise AuditError(f"{label}: audit record missing approved_by")
+    if name.strip() in auditor:
+        raise AuditError(f"{label}: auditor must be the script audit, not the approver")
     reason = record.get("reason")
     if not isinstance(reason, str) or len(reason.strip()) < 8:
         raise AuditError(f"{label}: audit record missing reason")
