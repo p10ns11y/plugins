@@ -22,6 +22,13 @@ jobs:
           set -euo pipefail
           node --test scripts/ci/test-check-red-first.mjs
           node scripts/ci/check-red-first.mjs "$BASE_SHA"
+      - name: Warn on skill steps without Why
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          node --test scripts/ci/test-check-skill-why.mjs
+          node scripts/ci/check-skill-why.mjs "$BASE_SHA"
       - name: Check workflow scripts
         run: node scripts/ci/check-workflows.mjs
       - name: Check flow variants
