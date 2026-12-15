@@ -41,6 +41,44 @@ Work inside a plugin directory or shared repo docs. Each plugin owns its `README
 2. **No thecuriousts CI burn** — do not open PRs or push churn to `thecuriousts/premflow` from plugin work here.
 3. **No Reset** — no `git reset --hard`, no destructive history rewrite, no “reset and redo” that drops operator state without explicit consent.
 
+## Writing
+
+Why this exists: SI readers follow steps, and they still need the reason for a case the steps miss. ASD-STE100 Simplified Technical English keeps each step short and checkable. Plain English, in Orwell's sense, keeps the reason. Use the short form for what to do. Use plain English for why. This is the default for every plugin README, every other plugin doc, and every `SKILL.md`.
+
+1. Open the file with one short paragraph that starts with `Why this exists`.
+   Why: The reader needs the intent before the first step.
+2. Write each step as one sentence that starts with a verb.
+   Why: One action per sentence is easy to check.
+3. Keep each step sentence to 20 words or fewer.
+   Why: A long sentence hides a second action.
+4. Use one word for one meaning.
+   Why: Two meanings for one word make the step ambiguous.
+5. Use a common concrete word.
+   Why: A rare word stops the reader.
+6. Do not use an idiom or a code word.
+   Why: The step must mean the same thing to every reader.
+7. Name the exact file, command, or value.
+   Why: The reader must not guess which thing you mean.
+8. If the step has a condition, write the condition first.
+   Why: The reader decides before acting, as in `If the build fails, stop.`
+9. Place one line that starts with `Why:` under each step.
+   Why: The reason covers the case the step does not name.
+10. Put each warning on its own line before the step it guards.
+    Why: A warning after the step comes too late.
+11. End with `Done when:` and the checks that show the work is finished.
+    Why: The reader stops when those checks pass.
+12. Copy [templates/plugin/](templates/plugin/) when you add a plugin.
+    Why: The copy already opens, steps, and closes in this shape.
+13. If this file already states a rule, keep that wording.
+    Why: A second copy of the same rule will drift.
+
+Done when:
+
+- The file opens with `Why this exists`.
+- Each numbered step is one sentence, starts with a verb, and has a `Why:` line under it.
+- Each warning sits before the step it guards.
+- The file ends with `Done when:` and the checks for that work.
+
 ## PRs
 
 Use [.github/pull_request_template.md](.github/pull_request_template.md). Tick the harness you used (OpenCode · Grok Build · cursor-agent).

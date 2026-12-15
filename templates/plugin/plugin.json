@@ -1,0 +1,13 @@
+{
+  "name": "plugin-name",
+  "version": "0.1.0",
+  "description": "One sentence that says what this plugin does.",
+  "author": {
+    "name": "p10ns11y"
+  },
+  "homepage": "https://github.com/p10ns11y/plugins",
+  "license": "MIT",
+  "keywords": [
+    "plugin-name"
+  ]
+}
