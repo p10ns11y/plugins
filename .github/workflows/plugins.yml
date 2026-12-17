@@ -45,7 +45,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install Python test tools
-        run: python3 -m pip install pytest==9.1.1 coverage==7.16.2
+        run: python3 -m pip install pytest==9.1.1 coverage==7.16.2 jsonschema==4.26.0
+      - name: Check Agent Plugins 1.1 manifests and hooks
+        run: python3 scripts/ci/check-agent-plugins.py
+      - name: Run portable hook tests
+        run: python3 scripts/ci/test-agent-plugins.py
       - name: Run plugin thin tests
         run: |
           set -euo pipefail

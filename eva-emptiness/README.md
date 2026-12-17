@@ -1,5 +1,7 @@
 # eva-emptiness
 
+Why this exists: This plugin keeps a tether on shell calls while the map is still empty.
+
 Grok Build plugin for **reasoning under epistemic emptiness**.
 
 Skeleton: **Prior → Probe → Simulate → Score → ActOrAsk** (EVA tether).  
@@ -186,3 +188,23 @@ Then in Cursor Agent: `/eva <goal>` or `/eva-workflow <goal>`. Reload if slash m
 Hooks run with your privileges. Review `hooks/hooks.json`, `bin/eva-tether-pretool.sh`, `c/`, and `bin/eva-tether` (if present) before `--trust`.
 Cursor: review `cursor/hooks/eva-tether-shell.sh` + your `~/.cursor/hooks.json`.  
 Compile only after consent (`/eva-tether-init --yes`).
+
+## Agent Plugins 1.1
+
+Why this exists: A 1.1 client loads `hooks.json` at the plugin root. Claude and Grok keep `hooks/hooks.json`. Cursor keeps `cursor/hooks/hooks.json`.
+
+1. Read `hooks.json` in the plugin root on a 1.1 client.
+   Why: That file is the hook list a 1.1 client loads.
+2. Leave `hooks/hooks.json` in place for Claude and Grok.
+   Why: Those clients still read the nested hook file.
+3. Leave `cursor/hooks/hooks.json` in place for Cursor.
+   Why: Cursor still reads its own hook file.
+4. Treat an ordinary `git push` as no opinion.
+   Why: 1.1 has no ask result, so the client uses its normal permission flow.
+
+Done when:
+
+- The plugin root has `hooks.json`.
+- `hooks/hooks.json` is unchanged.
+- `cursor/hooks/hooks.json` is unchanged.
+- A force push still returns deny.

@@ -22,6 +22,8 @@ need bin/steer_accel.py
 need bin/steer-accel
 need bin/steer-accel-pretool.sh
 need hooks/hooks.json
+need hooks.json
+need bin/steer-accel-portable.sh
 need cursor/hooks/hooks.json
 
 grep -q 'loop.on' "$ROOT/skills/steer-accel/SKILL.md" && ok "marker named" || bad "marker"
@@ -296,6 +298,134 @@ out=$(printf '%s' "{\"cwd\":\"$TMP/absent\",\"toolName\":\"Read\",\"toolInput\":
 [[ "$(hook_out "$out")" == "allow" ]] && ok "claude root hook allows" || bad "claude root hook ($out)"
 out=$(printf '%s' "{\"cwd\":\"$TMP/absent\",\"toolName\":\"Read\",\"toolInput\":{\"file_path\":\"x\"}}" | env -u CLAUDE_PLUGIN_ROOT GROK_PLUGIN_ROOT="$ROOT" sh -c "$cmd")
 [[ "$(hook_out "$out")" == "allow" ]] && ok "grok root hook allows" || bad "grok root hook ($out)"
+
+# legacy deny keeps permission and agent_message
+LEG=$(mktemp -d)
+mkdir -p "$LEG/proj/.steer"
+cat >"$LEG/proj/.steer/now.md" <<'EOF'
+stage: delete
+actor: builder
+resumed: no
+card: INVARIANT.md
+verify: pnpm test card
+change: -
+EOF
+: >"$LEG/proj/.steer/stage.log"
+: >"$LEG/proj/.steer/loop.on"
+legacy_event="{\"cwd\":\"$LEG/proj\",\"sessionId\":\"s9\",\"toolName\":\"search_replace\",\"toolInput\":{\"file_path\":\"src/app.ts\"}}"
+legacy_out=$(printf '%s' "$legacy_event" | python3 "$ROOT/bin/steer_accel.py" hook)
+legacy_want='{"decision": "deny", "permission": "deny", "reason": "nothing read in this session", "agent_message": "nothing read in this session"}'
+[[ "$legacy_out" == "$legacy_want" ]] && ok "legacy deny shape" || bad "legacy deny shape ($legacy_out)"
+rm -rf "$LEG"
+
+if [[ -x "$ROOT/bin/steer-accel-portable.sh" ]]; then
+  PDIR=$(mktemp -d)
+  PPROJ="$PDIR/proj"
+  mkdir -p "$PPROJ/.steer"
+  cat >"$PPROJ/.steer/now.md" <<'EOF'
+stage: delete
+actor: builder
+resumed: no
+card: INVARIANT.md
+verify: pnpm test card
+change: -
+EOF
+  : >"$PPROJ/.steer/stage.log"
+  printf '%s\n' '| decision | why | verify |' >"$PPROJ/.steer/log.md"
+  : >"$PPROJ/.steer/loop.on"
+
+  modify_event() {
+    python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"session_id":"s9","tool_profile":{"name":"file.modify","input":{"operations":[{"kind":"write","path":sys.argv[2]}]}}}))' "$1" "$2"
+  }
+  run_portable() {
+    printf '%s' "$1" | env -i PATH="$PATH" PLUGIN_ROOT="$ROOT" PLUGIN_DATA="$PDIR" "$ROOT/bin/steer-accel-portable.sh"
+  }
+  assert_portable() {
+    local raw=$1
+    local want=$2
+    local label=$3
+    python3 -c '
+import json, sys
+raw, want, label = sys.argv[1], sys.argv[2], sys.argv[3]
+if "permission" in raw or "agent_message" in raw:
+    print("FAIL " + label + " extra fields")
+    raise SystemExit(1)
+data = json.loads(raw)
+if want == "deny":
+    if set(data) != {"decision", "reason"} or data["decision"] != "deny" or not data["reason"]:
+        print("FAIL " + label)
+        raise SystemExit(1)
+else:
+    if data != {"decision": "allow"}:
+        print("FAIL " + label)
+        raise SystemExit(1)
+print("ok " + label)
+' "$raw" "$want" "$label" || bad "$label"
+  }
+
+  out=$(run_portable "$(modify_event "$PPROJ" src/app.ts)")
+  assert_portable "$out" deny "portable modify without read"
+  python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert "nothing read" in d["reason"]' "$out" \
+    && ok "portable unread reason" || bad "portable unread reason ($out)"
+
+  read_event=$(python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"session_id":"s9","tool_profile":{"name":"file.read","input":{"path":sys.argv[2]}}}))' "$PPROJ" "$PPROJ/INVARIANT.md")
+  out=$(run_portable "$read_event")
+  assert_portable "$out" allow "portable read allows"
+  grep -q $'s9\t'"$PPROJ/INVARIANT.md" "$PPROJ/.steer/reads" && ok "portable read recorded" || bad "portable read recorded"
+
+  out=$(run_portable "$(modify_event "$PPROJ" src/app.ts)")
+  assert_portable "$out" allow "portable write after read"
+
+  shell_event=$(python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"session_id":"s9","tool_profile":{"name":"shell","input":{"command":"echo x >> "+sys.argv[1]+"/.steer/log.md"}}}))' "$PPROJ")
+  out=$(run_portable "$shell_event")
+  assert_portable "$out" deny "portable shell redirect denies"
+  python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert "not visible" in d["reason"]' "$out" \
+    && ok "portable shell redirect reason" || bad "portable shell redirect reason ($out)"
+
+  doc_event=$(python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"session_id":"s9","tool_input":{},"tool_profile":{"name":"file.modify","input":{"operations":[{"kind":"write","path":"notes/steering.md"}]}}}))' "$PPROJ")
+  out=$(run_portable "$doc_event")
+  assert_portable "$out" deny "portable hidden steering text"
+  python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert "not visible" in d["reason"]' "$out" \
+    && ok "portable steering text reason" || bad "portable steering text reason ($out)"
+
+  mcp_event=$(python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"session_id":"s9","tool_profile":{"name":"mcp","input":{"name":"srv/tool","arguments":{}}}}))' "$PPROJ")
+  out=$(run_portable "$mcp_event")
+  assert_portable "$out" allow "portable mcp allows"
+
+  rm -f "$PPROJ/.steer/loop.on"
+  out=$(run_portable "$(modify_event "$PPROJ" src/app.ts)")
+  assert_portable "$out" allow "portable unarmed allow"
+
+  mkdir -p "$PDIR/stub"
+  printf '%s\n' '#!/bin/sh' 'exit 1' >"$PDIR/stub/python3"
+  chmod +x "$PDIR/stub/python3"
+  : >"$PPROJ/.steer/loop.on"
+  crash_event="{\"cwd\":\"$PPROJ\",\"session_id\":\"s9\",\"tool_profile\":{\"name\":\"file.modify\",\"input\":{\"operations\":[{\"kind\":\"write\",\"path\":\"src/app.ts\"}]}}}"
+  set +e
+  out=$(printf '%s' "$crash_event" | env -i PATH="$PDIR/stub:$PATH" PLUGIN_ROOT="$ROOT" PLUGIN_DATA="$PDIR" "$ROOT/bin/steer-accel-portable.sh")
+  rc=$?
+  set -e
+  [[ "$rc" -eq 0 ]] && ok "portable armed crash status" || bad "portable armed crash status $rc"
+  assert_portable "$out" deny "portable armed crash denies"
+  python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d["reason"]=="checker crashed"' "$out" \
+    && ok "portable armed crash reason" || bad "portable armed crash reason ($out)"
+
+  rm -f "$PPROJ/.steer/loop.on"
+  set +e
+  out=$(printf '%s' "$crash_event" | env -i PATH="$PDIR/stub:$PATH" PLUGIN_ROOT="$ROOT" PLUGIN_DATA="$PDIR" "$ROOT/bin/steer-accel-portable.sh")
+  rc=$?
+  set -e
+  [[ "$rc" -eq 0 && -z "$out" ]] && ok "portable quiet crash empty" || bad "portable quiet crash rc $rc ($out)"
+
+  move_event=$(python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"session_id":"s9","tool_profile":{"name":"file.modify","input":{"operations":[{"kind":"move","from":"src/old.ts","to":"src/new.ts"}]}}}))' "$PPROJ")
+  : >"$PPROJ/.steer/loop.on"
+  : >"$PPROJ/.steer/reads"
+  out=$(run_portable "$move_event")
+  assert_portable "$out" deny "portable move without read"
+  rm -rf "$PDIR"
+else
+  bad "missing portable entry"
+fi
 
 if [[ "$fail" -ne 0 ]]; then
   echo "$fail failed"

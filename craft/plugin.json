@@ -1,4 +1,4 @@
-{
+{ "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "craft",
   "version": "0.1.0",
   "description": "Specifier, coder, cleaner, hardener, QA, after Robert C. Martin's ongoing multi-agent experiment (talk with Matt Pocock, 19 Aug 2026). CRAP on touched functions; mutation testing by the hardener.",

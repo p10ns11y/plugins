@@ -15,6 +15,7 @@ WRITE_TOOLS = {"write", "edit", "multiedit", "search_replace"}
 SHELL_TOOLS = {"bash", "run_terminal_command", "beforeshellexecution"}
 FIELDS = ("stage", "actor", "resumed", "card", "verify")
 HOOK_ARMED = False
+PORTABLE = False
 _STEER_LOG = None
 
 
@@ -28,10 +29,17 @@ def emit(verdict, reason, nxt):
 
 
 def allow():
+    if PORTABLE:
+        sys.stdout.write('{"decision":"allow"}\n')
+        return
     sys.stdout.write('{"decision":"allow","permission":"allow"}\n')
 
 
 def deny(reason):
+    if PORTABLE:
+        json.dump({"decision": "deny", "reason": reason}, sys.stdout)
+        sys.stdout.write("\n")
+        return
     json.dump(
         {
             "decision": "deny",
@@ -452,6 +460,131 @@ def log_write_reason(path, tool_input):
     return module.prefix_reason(prior_rows, rows)
 
 
+def portable_view(event):
+    profile = event.get("tool_profile")
+    if not isinstance(profile, dict) or not isinstance(profile.get("name"), str):
+        return None
+    name = profile["name"]
+    raw_input = profile.get("input")
+    profile_input = raw_input if isinstance(raw_input, dict) else {}
+    native = event.get("tool_input")
+    if not isinstance(native, dict):
+        native = event.get("toolInput")
+    if not isinstance(native, dict):
+        native = {}
+    if name == "file.read":
+        path = profile_input.get("path")
+        paths = [path] if isinstance(path, str) and path else []
+        return "read", paths, "", native
+    if name == "file.modify":
+        paths = []
+        operations = profile_input.get("operations")
+        if isinstance(operations, list):
+            for operation in operations:
+                if not isinstance(operation, dict):
+                    continue
+                kind = operation.get("kind")
+                if kind in ("edit", "write", "delete"):
+                    path = operation.get("path")
+                    if isinstance(path, str) and path:
+                        paths.append(path)
+                elif kind == "move":
+                    for key in ("from", "to"):
+                        path = operation.get(key)
+                        if isinstance(path, str) and path:
+                            paths.append(path)
+        return "write", paths, "", native
+    if name == "shell":
+        command = profile_input.get("command")
+        text = command if isinstance(command, str) else ""
+        return "bash", [], text, native
+    return "other", [], "", native
+
+
+def native_view(event):
+    tool = str(event.get("tool_name") or event.get("toolName") or "").lower()
+    tool_input = event.get("tool_input")
+    if not isinstance(tool_input, dict):
+        tool_input = event.get("toolInput")
+    if not isinstance(tool_input, dict):
+        tool_input = {}
+    path = tool_path(tool_input)
+    paths = [path] if path else []
+    return tool, paths, str(tool_input.get("command") or ""), tool_input
+
+
+def hook_event_portable(event):
+    root = project_root(event)
+    viewed = portable_view(event)
+    if viewed is None:
+        tool, paths, command, tool_input = native_view(event)
+    else:
+        tool, paths, command, tool_input = viewed
+    session = str(event.get("session_id") or event.get("sessionId") or "none")
+    if checker_command(command):
+        allow()
+        return 0
+    if tool in SHELL_TOOLS and shell_hides_protected_write(command):
+        arm_hook()
+        deny(hidden_write_reason(command))
+        return 0
+    if tool in WRITE_TOOLS:
+        for path in paths:
+            if prior_snapshot(path):
+                arm_hook()
+                deny("prior snapshot is not a direct edit")
+                return 0
+            if root is not None and steering_doc(path):
+                arm_hook()
+                reason = doc_write_reason(root, path, tool_input)
+                if reason:
+                    deny(reason)
+                    return 0
+            if root is not None and steer_log_file(path):
+                arm_hook()
+                reason = log_write_reason(path, tool_input)
+                if reason:
+                    deny(reason)
+                    return 0
+        if paths and all(under_steer(path) for path in paths):
+            allow()
+            return 0
+    if root is None or not watch_armed(root):
+        allow()
+        return 0
+    arm_hook()
+    if tool in READ_TOOLS:
+        for path in paths:
+            if path and not under_steer(path):
+                reads = root / ".steer" / "reads"
+                reads.parent.mkdir(parents=True, exist_ok=True)
+                with reads.open("a", encoding="utf-8") as handle:
+                    handle.write(session + "\t" + path + "\n")
+        allow()
+        return 0
+    if tool not in WRITE_TOOLS and tool not in SHELL_TOOLS:
+        allow()
+        return 0
+    now_path = root / ".steer" / "now.md"
+    log_path = root / ".steer" / "stage.log"
+    if not now_path.is_file():
+        deny("loop is on and now.md is missing")
+        return 0
+    now, rows, reason = load_pair(str(now_path), str(log_path))
+    if reason:
+        deny(reason)
+        return 0
+    reads_path = root / ".steer" / "reads"
+    text = reads_path.read_text(encoding="utf-8") if reads_path.is_file() else ""
+    reads = session_reads(text, session)
+    verdict, why, _nxt = evaluate(now, rows, reads, session, True)
+    if verdict != "admit":
+        deny(why)
+        return 0
+    allow()
+    return 0
+
+
 def hook_event(event):
     root = project_root(event)
     tool = str(event.get("toolName") or event.get("tool_name") or "").lower()
@@ -525,23 +658,33 @@ def hook_event(event):
 
 
 def hook_main():
+    global HOOK_ARMED
+    if PORTABLE:
+        HOOK_ARMED = False
     try:
         raw = sys.stdin.read()
         event = json.loads(raw) if raw.strip() else {}
     except json.JSONDecodeError:
+        if PORTABLE:
+            return 0
         allow()
         return 0
     try:
+        if PORTABLE:
+            return hook_event_portable(event)
         return hook_event(event)
     except Exception:
         if HOOK_ARMED:
             deny("checker crashed")
+            return 0
+        if PORTABLE:
             return 0
         allow()
         return 0
 
 
 def main(argv):
+    global PORTABLE
     if len(argv) < 2:
         return emit("refuse", "usage: check|append|reset-reads|hook", "stop")
     command = argv[1]
@@ -553,6 +696,7 @@ def main(argv):
     if command == "reset-reads":
         return reset_reads(rest)
     if command == "hook":
+        PORTABLE = "--portable" in rest
         return hook_main()
     return emit("refuse", "unknown command", "stop")
 
@@ -562,8 +706,12 @@ if __name__ == "__main__":
         sys.exit(main(sys.argv))
     except Exception:
         if len(sys.argv) > 1 and sys.argv[1] == "hook":
+            if "--portable" in sys.argv:
+                PORTABLE = True
             if HOOK_ARMED:
                 deny("checker crashed")
+            elif PORTABLE:
+                sys.exit(0)
             else:
                 allow()
             sys.exit(0)

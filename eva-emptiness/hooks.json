@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "command": "./bin/eva-tether-portable.sh"
+      }
+    ]
+  }
+}

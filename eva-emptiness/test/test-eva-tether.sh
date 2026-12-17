@@ -195,6 +195,100 @@ else
   rm -rf "$pol_tmp" "$pol_home"
 fi
 
+echo "=== portable 1.1 PreToolUse ==="
+PORTABLE="$ROOT/bin/eva-tether-portable.sh"
+if [ ! -x "$PORTABLE" ]; then
+  echo "FAIL portable entry missing"
+  fail=1
+else
+  shell_profile() {
+    python3 -c 'import json,sys; print(json.dumps({"hook_event_name":"PreToolUse","session_id":"s","cwd":"/tmp","tool_use_id":"t","tool_name":"shell","tool_input":{},"tool_profile":{"name":"shell","input":{"command":sys.argv[1]}}}))' "$1"
+  }
+  native_command() {
+    python3 -c 'import json,sys; print(json.dumps({"hook_event_name":"PreToolUse","session_id":"s","cwd":"/tmp","tool_use_id":"t","tool_name":"Bash","tool_input":{"command":sys.argv[1]}}))' "$1"
+  }
+  portable_case() {
+    _in=$1
+    _mode=$2
+    _needle=$3
+    _label=$4
+    _out=""
+    _status=0
+    set +e
+    _out=$(
+      cd "$ROOT" &&
+        printf '%s' "$_in" | env -i PATH="$PATH" PLUGIN_ROOT="$ROOT" PLUGIN_DATA="$ROOT" "$PORTABLE"
+    )
+    _status=$?
+    set -e
+    if [ "$_status" -ne 0 ]; then
+      echo "FAIL $_label status $_status"
+      echo "  got: $_out"
+      fail=1
+      return 0
+    fi
+    if [ "$_mode" = "empty" ]; then
+      assert_empty "$_out" "$_label"
+      return 0
+    fi
+    python3 -c '
+import json, sys
+raw, needle, label = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    data = json.loads(raw)
+except json.JSONDecodeError:
+    print("FAIL " + label + " not json")
+    raise SystemExit(1)
+if set(data) != {"decision", "reason"} or data["decision"] != "deny" or not data["reason"]:
+    print("FAIL " + label + " keys")
+    raise SystemExit(1)
+if needle not in data["reason"]:
+    print("FAIL " + label + " reason")
+    print(data["reason"])
+    raise SystemExit(1)
+print("ok " + label)
+' "$_out" "$_needle" "$_label" || fail=1
+  }
+
+  portable_case "$(shell_profile 'git push --force')" deny force-push "portable profile force push"
+  portable_case "$(shell_profile 'git reset --hard HEAD')" deny "reset --hard" "portable profile reset"
+  portable_case "$(shell_profile 'rm -rf /')" deny "recursive delete" "portable profile rm root"
+  portable_case "$(shell_profile 'agent --yolo')" deny "always-approve/yolo" "portable profile yolo"
+  portable_case "$(shell_profile 'git push origin main')" empty "" "portable profile git push"
+  portable_case "$(shell_profile 'echo hi')" empty "" "portable profile allow"
+  portable_case "$(native_command 'git push --force')" deny force-push "portable native force push"
+  portable_case "$(native_command 'git reset --hard HEAD')" deny "reset --hard" "portable native reset"
+  portable_case "$(native_command 'rm -rf /')" deny "recursive delete" "portable native rm root"
+  portable_case "$(native_command 'agent --yolo')" deny "always-approve/yolo" "portable native yolo"
+  portable_case "$(native_command 'git push origin main')" empty "" "portable native git push"
+  portable_case "$(native_command 'echo hi')" empty "" "portable native allow"
+  read_in=$(python3 -c 'import json; print(json.dumps({"hook_event_name":"PreToolUse","session_id":"s","cwd":"/tmp","tool_use_id":"t","tool_name":"file.read","tool_input":{"command":"git push --force"},"tool_profile":{"name":"file.read","input":{"path":"notes/git push --force.txt"}}}))')
+  portable_case "$read_in" empty "" "portable file read no opinion"
+
+  pol_tmp=$(mktemp -d "${TMPDIR:-/tmp}/eva-portable-unread.XXXXXX")
+  cp "$PORTABLE" "$pol_tmp/eva-tether-portable.sh"
+  chmod +x "$pol_tmp/eva-tether-portable.sh"
+  set +e
+  pol_out=$(
+    printf '%s' "$(shell_profile 'echo hi')" | env -i PATH="$PATH" PLUGIN_ROOT="$pol_tmp" PLUGIN_DATA="$pol_tmp" "$pol_tmp/eva-tether-portable.sh"
+  )
+  pol_status=$?
+  set -e
+  if [ "$pol_status" -ne 0 ]; then
+    echo "FAIL portable unread policy status $pol_status"
+    fail=1
+  else
+    python3 -c '
+import json, sys
+data = json.loads(sys.argv[1])
+assert set(data) == {"decision", "reason"}
+assert data["decision"] == "deny" and "policy unreadable" in data["reason"]
+print("ok portable unread policy")
+' "$pol_out" || fail=1
+  fi
+  rm -rf "$pol_tmp"
+fi
+
 echo "=== build status (no consent) ==="
 if "$ROOT/bin/eva-tether-build" --status >/dev/null; then
   echo "ok build status"

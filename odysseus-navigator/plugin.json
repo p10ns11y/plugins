@@ -1,4 +1,5 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "odysseus-navigator",
   "version": "0.1.0",
   "description": "Faster intelli core-nailer: diagnose Odysseus mistakes, emit a Navigator, hook control-graph / EVA. No tether, no Rhai, no prior-fork circus.",
