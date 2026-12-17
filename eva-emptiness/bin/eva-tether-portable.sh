@@ -8,6 +8,7 @@ if [ -z "$ROOT" ]; then
   ROOT=$(CDPATH= cd -- "$HERE/.." && pwd)
 fi
 
+input=$(cat || true)
 INC=""
 for _inc in "$HERE/eva-tether-shell.inc" "$ROOT/bin/eva-tether-shell.inc"; do
   if [ -r "$_inc" ]; then
@@ -19,8 +20,6 @@ if [ -z "$INC" ]; then
   printf '%s\n' '{"decision":"deny","reason":"eva-emptiness tether: policy unreadable"}'
   exit 0
 fi
-
-input=$(cat || true)
 set +e
 command=$(printf '%s' "$input" | python3 -c '
 import json
