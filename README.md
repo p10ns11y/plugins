@@ -1,5 +1,7 @@
 # plugins
 
+Why this exists: This repository ships installable plugins for Grok Build and other SI clients.
+
 Grok Build / agent **marketplace plugins** (installable skill + command + agent + hook packages).
 
 **Location:** `~/Work/personal/plugins` (not `~/plugins`).  
@@ -393,3 +395,20 @@ You do not call them from the shell for normal use.
 ## Eval
 
 This repo uses [NVIDIA SkillEvaluator](https://docs.nvidia.com/skills/skillevaluator/). Source is [NVIDIA/SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator). Latest notes and the verify steps are in [docs/eval/2026-09-08/](docs/eval/2026-09-08/#how-to-verify).
+
+## Agent Plugins 1.1
+
+Why this exists: A 1.1 client loads `hooks.json` at the plugin root. Claude and Grok keep `hooks/hooks.json`. Cursor keeps `cursor/hooks/hooks.json`.
+
+1. Read root `hooks.json` for `eva-emptiness` and `steer-accel` on a 1.1 client.
+   Why: Those two plugins are the ones that ship a pre-tool hook.
+2. Leave each plugin's `hooks/hooks.json` in place for Claude and Grok.
+   Why: Those clients still read the nested hook file.
+3. Leave each plugin's `cursor/hooks/hooks.json` in place for Cursor.
+   Why: Cursor still reads its own hook file.
+
+Done when:
+
+- Every plugin root `plugin.json` names the 1.1.0 manifest schema.
+- `eva-emptiness` and `steer-accel` each have a root `hooks.json`.
+- The nested hook files are unchanged.

@@ -1,5 +1,7 @@
 # steer-accel
 
+Why this exists: A long stretch needs a stage log the chat cannot overwrite.
+
 A loop for a long stretch. Five steps, in order. Question the requirement, delete, simplify, accelerate, automate. The stage log says which of those the work has earned. The chat does not.
 
 | Check | What it stops |
@@ -43,3 +45,23 @@ Cursor wires `beforeShellExecution`, `beforeReadFile`, and `preToolUse` for Writ
 ```bash
 ./test/test-thin.sh
 ```
+
+## Agent Plugins 1.1
+
+Why this exists: A 1.1 client loads `hooks.json` at the plugin root. Claude and Grok keep `hooks/hooks.json`. Cursor keeps `cursor/hooks/hooks.json`.
+
+1. Read `hooks.json` in the plugin root on a 1.1 client.
+   Why: That file is the hook list a 1.1 client loads.
+2. Leave `hooks/hooks.json` in place for Claude and Grok.
+   Why: Those clients still read the nested hook file.
+3. Leave `cursor/hooks/hooks.json` in place for Cursor.
+   Why: Cursor still reads its own hook file.
+4. Deny a `file.modify` write when the new text is absent.
+   Why: That profile has paths and kinds only, so `steering.md` and `.steer/log.md` stay denied without `tool_input` text.
+
+Done when:
+
+- The plugin root has `hooks.json`.
+- `hooks/hooks.json` is unchanged.
+- `cursor/hooks/hooks.json` is unchanged.
+- A write with no visible text is denied.

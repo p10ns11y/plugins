@@ -1,4 +1,5 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "ui-sdk-react-components",
   "version": "0.1.0",
   "description": "Offline React component pages for @ui-sdk/react 0.1.0-beta.24, for the ui-sdk skill when a project has no installed docs. Apache-2.0.",

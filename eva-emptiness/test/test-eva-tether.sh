@@ -205,7 +205,7 @@ else
     python3 -c 'import json,sys; print(json.dumps({"hook_event_name":"PreToolUse","session_id":"s","cwd":"/tmp","tool_use_id":"t","tool_name":"shell","tool_input":{},"tool_profile":{"name":"shell","input":{"command":sys.argv[1]}}}))' "$1"
   }
   native_command() {
-    python3 -c 'import json,sys; print(json.dumps({"hook_event_name":"PreToolUse","session_id":"s","cwd":"/tmp","tool_use_id":"t","tool_name":"Bash","tool_input":{"command":sys.argv[1]}}}))' "$1"
+    python3 -c 'import json,sys; print(json.dumps({"hook_event_name":"PreToolUse","session_id":"s","cwd":"/tmp","tool_use_id":"t","tool_name":"Bash","tool_input":{"command":sys.argv[1]}}))' "$1"
   }
   portable_case() {
     _in=$1

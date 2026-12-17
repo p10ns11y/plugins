@@ -402,7 +402,7 @@ print("ok " + label)
   : >"$PPROJ/.steer/loop.on"
   crash_event="{\"cwd\":\"$PPROJ\",\"session_id\":\"s9\",\"tool_profile\":{\"name\":\"file.modify\",\"input\":{\"operations\":[{\"kind\":\"write\",\"path\":\"src/app.ts\"}]}}}"
   set +e
-  out=$(printf '%s' "$crash_event" | env -i PATH="$PDIR/stub" PLUGIN_ROOT="$ROOT" PLUGIN_DATA="$PDIR" "$ROOT/bin/steer-accel-portable.sh")
+  out=$(printf '%s' "$crash_event" | env -i PATH="$PDIR/stub:$PATH" PLUGIN_ROOT="$ROOT" PLUGIN_DATA="$PDIR" "$ROOT/bin/steer-accel-portable.sh")
   rc=$?
   set -e
   [[ "$rc" -eq 0 ]] && ok "portable armed crash status" || bad "portable armed crash status $rc"
@@ -412,7 +412,7 @@ print("ok " + label)
 
   rm -f "$PPROJ/.steer/loop.on"
   set +e
-  out=$(printf '%s' "$crash_event" | env -i PATH="$PDIR/stub" PLUGIN_ROOT="$ROOT" PLUGIN_DATA="$PDIR" "$ROOT/bin/steer-accel-portable.sh")
+  out=$(printf '%s' "$crash_event" | env -i PATH="$PDIR/stub:$PATH" PLUGIN_ROOT="$ROOT" PLUGIN_DATA="$PDIR" "$ROOT/bin/steer-accel-portable.sh")
   rc=$?
   set -e
   [[ "$rc" -eq 0 && -z "$out" ]] && ok "portable quiet crash empty" || bad "portable quiet crash rc $rc ($out)"
