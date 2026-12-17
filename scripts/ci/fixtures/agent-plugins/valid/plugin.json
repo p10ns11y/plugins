@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "sample-valid",
+  "version": "0.1.0",
+  "description": "A valid Agent Plugins 1.1 manifest used by the schema check."
+}
