@@ -56,19 +56,28 @@ playbook_line="$(grep -F 'playbook is one of:' "$ROOT/.grok/workflows/intelli-ro
 if [[ -z "$playbook_line" ]]; then
   bad "workflow missing playbook list"
 else
-  for name in investigation bug-fix perf-issue hillclimb runtime-forensics trace-forensics feature refactoring prototype visual-parity authoring-a-skill eval babysit shipping autonomous-run autopilot-full autopilot-stack session-pickup pause-safely multi-phase-plan worktree-cleanup opening-a-pr figure-it-out skip; do
-    if [[ "$playbook_line" == *"$name"* ]]; then
-      ok "workflow playbook $name"
-    else
-      bad "workflow playbook list missing $name"
-    fi
-  done
-  if [[ "$playbook_line" == *orchestrate* ]]; then
+  listed="${playbook_line#*playbook is one of: }"
+  listed="${listed%%.*}"
+  listed="${listed// /}"
+  want='investigation,bug-fix,perf-issue,hillclimb,runtime-forensics,trace-forensics,feature,refactoring,prototype,visual-parity,authoring-a-skill,eval,babysit,shipping,autonomous-run,autopilot-full,autopilot-stack,session-pickup,pause-safely,multi-phase-plan,worktree-cleanup,opening-a-pr,skip'
+  if [[ "$listed" == "$want" ]]; then
+    ok "workflow playbook list matches the 22 upstream playbooks plus skip"
+  else
+    bad "workflow playbook list is $listed"
+  fi
+  if [[ ",$listed," == *',figure-it-out,'* ]]; then
+    bad "workflow still lists figure-it-out as a playbook"
+  else
+    ok "workflow does not list figure-it-out as a playbook"
+  fi
+  if [[ ",$listed," == *',orchestrate,'* ]]; then
     bad "workflow still lists removed orchestrate playbook"
   else
     ok "workflow dropped orchestrate playbook"
   fi
 fi
+grep -Fq 'If no playbook fits, set playbook to skip and tell the acting agent to load the figure-it-out skill' "$rhai_file" && ok "classify routes unmatched work to figure-it-out" || bad "classify missing unmatched figure-it-out instruction"
+grep -Fq 'If route is light and playbook is skip: load the figure-it-out skill' "$rhai_file" && ok "act loads figure-it-out when playbook is skip" || bad "act missing figure-it-out skip instruction"
 
 cc_when='a closed decision that must be corroborated'
 grep -Fq "$cc_when" "$rhai_file" && ok "workflow names concordance" || bad "workflow missing concordance when"
