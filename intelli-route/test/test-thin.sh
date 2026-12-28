@@ -29,31 +29,29 @@ need bin/route
 if [[ -d "$ROOT/skills" ]]; then bad "skills/ present (bodies must stay upstream)"; else ok "no skills/ copy"; fi
 if [[ -d "$ROOT/skills/poteto-mode" || -d "$ROOT/poteto-mode" ]]; then bad "poteto-mode vendored"; else ok "no poteto-mode copy"; fi
 if [[ -d "$ROOT/playbooks" ]]; then bad "playbooks/ present"; else ok "no playbooks/"; fi
-if find "$ROOT" -type d -name 'principle-*' | grep -q .; then bad "principle-* vendored"; else ok "no principle copies"; fi
-if find "$ROOT" -name 'SKILL.md' | grep -q .; then bad "SKILL.md vendored"; else ok "no SKILL.md"; fi
+if find "$ROOT" -type d -name 'principle-*' -print -quit | grep -q .; then bad "principle-* vendored"; else ok "no principle copies"; fi
+if find "$ROOT" -name 'SKILL.md' -print -quit | grep -q .; then bad "SKILL.md vendored"; else ok "no SKILL.md"; fi
 
-pj="$(cat "$ROOT/plugin.json")"
-echo "$pj" | grep -q '"name": "intelli-route"' && ok "plugin.json name" || bad "plugin.json name"
-echo "$pj" | grep -q 'Lauren Tan' && ok "plugin.json credits pstack" || bad "plugin.json missing credit"
-echo "$pj" | grep -q 'at most four' && ok "plugin.json states the cap" || bad "plugin.json missing cap"
+grep -q '"name": "intelli-route"' "$ROOT/plugin.json" && ok "plugin.json name" || bad "plugin.json name"
+grep -q 'Lauren Tan' "$ROOT/plugin.json" && ok "plugin.json credits pstack" || bad "plugin.json missing credit"
+grep -q 'at most four' "$ROOT/plugin.json" && ok "plugin.json states the cap" || bad "plugin.json missing cap"
 
-notice="$(cat "$ROOT/NOTICE.md")"
-echo "$notice" | grep -q 'Lauren Tan' && ok "NOTICE: Lauren Tan" || bad "NOTICE missing Lauren Tan"
-echo "$notice" | grep -q 'does not copy' && ok "NOTICE: does not copy" || bad "NOTICE should refuse copy"
-echo "$notice" | grep -q 'github.com/p10ns11y/skills' && ok "NOTICE: skills repo" || bad "NOTICE missing skills repo"
-echo "$notice" | grep -q 'eva-emptiness/skills/eva-emptiness/SKILL.md' && ok "NOTICE: eva path" || bad "NOTICE missing eva path"
+grep -q 'Lauren Tan' "$ROOT/NOTICE.md" && ok "NOTICE: Lauren Tan" || bad "NOTICE missing Lauren Tan"
+grep -q 'does not copy' "$ROOT/NOTICE.md" && ok "NOTICE: does not copy" || bad "NOTICE should refuse copy"
+grep -q 'github.com/p10ns11y/skills' "$ROOT/NOTICE.md" && ok "NOTICE: skills repo" || bad "NOTICE missing skills repo"
+grep -q 'eva-emptiness/skills/eva-emptiness/SKILL.md' "$ROOT/NOTICE.md" && ok "NOTICE: eva path" || bad "NOTICE missing eva path"
 
-rhai="$(cat "$ROOT/.grok/workflows/intelli-route.rhai")"
-manifest="$(cat "$ROOT/manifest.json")"
-rule="$(cat "$ROOT/cursor/rules/intelli-route.mdc")"
+rhai_file="$ROOT/.grok/workflows/intelli-route.rhai"
+manifest_file="$ROOT/manifest.json"
+rule_file="$ROOT/cursor/rules/intelli-route.mdc"
 sm_when='quantum, QPU, GPU placement, Hamiltonian, entanglement, LEO handover, beam switching, obstruction, conjunction screen, Stargaze, space situational awareness, NISQ, BQP'
-echo "$rhai" | grep -Fq "$sm_when" && ok "workflow names split-machine signals" || bad "workflow split-machine signals drifted"
-echo "$manifest" | grep -Fq "$sm_when" && ok "manifest names split-machine signals" || bad "manifest split-machine signals drifted"
-echo "$rule" | grep -Fq "$sm_when" && ok "cursor rule names split-machine signals" || bad "cursor rule split-machine signals drifted"
-if echo "$rule" | grep -q 'quantum, orbit, GPU'; then bad "cursor rule still lumps orbit"; else ok "cursor rule dropped bare orbit"; fi
-echo "$rhai" | grep -q 'agent(' && ok "workflow calls agent" || bad "workflow missing agent("
-echo "$rhai" | grep -q 'complete(' && ok "workflow calls complete" || bad "workflow missing complete("
-if echo "$rhai" | grep -q 'prompt('; then bad "workflow calls prompt("; else ok "workflow has no prompt("; fi
+grep -Fq "$sm_when" "$rhai_file" && ok "workflow names split-machine signals" || bad "workflow split-machine signals drifted"
+grep -Fq "$sm_when" "$manifest_file" && ok "manifest names split-machine signals" || bad "manifest split-machine signals drifted"
+grep -Fq "$sm_when" "$rule_file" && ok "cursor rule names split-machine signals" || bad "cursor rule split-machine signals drifted"
+if grep -q 'quantum, orbit, GPU' "$rule_file"; then bad "cursor rule still lumps orbit"; else ok "cursor rule dropped bare orbit"; fi
+grep -q 'agent(' "$rhai_file" && ok "workflow calls agent" || bad "workflow missing agent("
+grep -q 'complete(' "$rhai_file" && ok "workflow calls complete" || bad "workflow missing complete("
+if grep -q 'prompt(' "$rhai_file"; then bad "workflow calls prompt("; else ok "workflow has no prompt("; fi
 playbook_line="$(grep -F 'playbook is one of:' "$ROOT/.grok/workflows/intelli-route.rhai" || true)"
 if [[ -z "$playbook_line" ]]; then
   bad "workflow missing playbook list"
@@ -73,28 +71,26 @@ else
 fi
 
 cc_when='a closed decision that must be corroborated'
-manifest="$(cat "$ROOT/manifest.json")"
-rule="$(cat "$ROOT/cursor/rules/intelli-route.mdc")"
-echo "$rhai" | grep -Fq "$cc_when" && ok "workflow names concordance" || bad "workflow missing concordance when"
-echo "$manifest" | grep -Fq "$cc_when" && ok "manifest names concordance" || bad "manifest missing concordance when"
-echo "$rule" | grep -Fq "$cc_when" && ok "cursor rule names concordance" || bad "cursor rule missing concordance when"
+grep -Fq "$cc_when" "$rhai_file" && ok "workflow names concordance" || bad "workflow missing concordance when"
+grep -Fq "$cc_when" "$manifest_file" && ok "manifest names concordance" || bad "manifest missing concordance when"
+grep -Fq "$cc_when" "$rule_file" && ok "cursor rule names concordance" || bad "cursor rule missing concordance when"
 ts_when='a life or mission focus block, and the ask is not repo work'
-echo "$rhai" | grep -Fq "$ts_when" && ok "workflow names tstack" || bad "workflow missing tstack when"
-echo "$manifest" | grep -Fq "$ts_when" && ok "manifest names tstack" || bad "manifest missing tstack when"
-echo "$rule" | grep -Fq "$ts_when" && ok "cursor rule names tstack" || bad "cursor rule missing tstack when"
-echo "$rhai" | grep -Fq 'out.route == "tstack"' && ok "workflow allows out.route tstack" || bad "workflow missing out.route tstack"
-echo "$rhai" | grep -Fq 'route_arg == "tstack"' && ok "workflow allows route_arg tstack" || bad "workflow missing route_arg tstack"
-echo "$rhai" | grep -Fq 'primary = "tstack"' && ok "workflow primary tstack" || bad "workflow missing primary tstack"
-echo "$rhai" | grep -Fq 'if route == "tstack" { playbook = "skip"; }' && ok "tstack sets playbook skip" || bad "tstack route does not assign playbook skip"
+grep -Fq "$ts_when" "$rhai_file" && ok "workflow names tstack" || bad "workflow missing tstack when"
+grep -Fq "$ts_when" "$manifest_file" && ok "manifest names tstack" || bad "manifest missing tstack when"
+grep -Fq "$ts_when" "$rule_file" && ok "cursor rule names tstack" || bad "cursor rule missing tstack when"
+grep -Fq 'out.route == "tstack"' "$rhai_file" && ok "workflow allows out.route tstack" || bad "workflow missing out.route tstack"
+grep -Fq 'route_arg == "tstack"' "$rhai_file" && ok "workflow allows route_arg tstack" || bad "workflow missing route_arg tstack"
+grep -Fq 'primary = "tstack"' "$rhai_file" && ok "workflow primary tstack" || bad "workflow missing primary tstack"
+grep -Fq 'if route == "tstack" { playbook = "skip"; }' "$rhai_file" && ok "tstack sets playbook skip" || bad "tstack route does not assign playbook skip"
 chain_when='a settled conversation needs a spec before code'
 lookback_when='session lookback'
-echo "$rhai" | grep -Fq "$chain_when" && ok "workflow names craft" || bad "workflow missing craft when"
-echo "$manifest" | grep -Fq "$chain_when" && ok "manifest names craft" || bad "manifest missing craft when"
-echo "$rule" | grep -Fq "$chain_when" && ok "cursor rule names craft" || bad "cursor rule missing craft when"
-echo "$rhai" | grep -Fq "$lookback_when" && ok "workflow names session lookback" || bad "workflow missing session lookback"
-echo "$manifest" | grep -Fq "$lookback_when" && ok "manifest names session lookback" || bad "manifest missing session lookback"
-echo "$rule" | grep -Fq "$lookback_when" && ok "cursor rule names session lookback" || bad "cursor rule missing session lookback"
-if [[ "$rhai" == *'craft/skills/craft/SKILL.md'* ]]; then ok "workflow fetches craft"; else bad "workflow missing craft url"; fi
+grep -Fq "$chain_when" "$rhai_file" && ok "workflow names craft" || bad "workflow missing craft when"
+grep -Fq "$chain_when" "$manifest_file" && ok "manifest names craft" || bad "manifest missing craft when"
+grep -Fq "$chain_when" "$rule_file" && ok "cursor rule names craft" || bad "cursor rule missing craft when"
+grep -Fq "$lookback_when" "$rhai_file" && ok "workflow names session lookback" || bad "workflow missing session lookback"
+grep -Fq "$lookback_when" "$manifest_file" && ok "manifest names session lookback" || bad "manifest missing session lookback"
+grep -Fq "$lookback_when" "$rule_file" && ok "cursor rule names session lookback" || bad "cursor rule missing session lookback"
+if grep -Fq 'craft/skills/craft/SKILL.md' "$rhai_file"; then ok "workflow fetches craft"; else bad "workflow missing craft url"; fi
 for surface in manifest.json README.md commands/intelli-route.md cursor/commands/intelli-route.md cursor/rules/intelli-route.mdc agents/intelli-route.md bot/intelli-route.md AGENTS.md .grok/workflows/intelli-route.rhai; do
   if grep -Eq 'label_dm|kappa_window|p_dm' "$ROOT/$surface"; then
     bad "comparison folded into $surface"
@@ -104,14 +100,12 @@ for surface in manifest.json README.md commands/intelli-route.md cursor/commands
 done
 
 for surface in commands/intelli-route.md cursor/commands/intelli-route.md cursor/rules/intelli-route.mdc agents/intelli-route.md bot/intelli-route.md AGENTS.md README.md; do
-  text="$(cat "$ROOT/$surface")"
-  echo "$text" | grep -q 'money, legal, or health' && ok "HITL $surface" || bad "HITL missing in $surface"
-  if echo "$text" | grep -qi 'open each'; then bad "open-each in $surface"; else ok "no open-each in $surface"; fi
+  grep -q 'money, legal, or health' "$ROOT/$surface" && ok "HITL $surface" || bad "HITL missing in $surface"
+  if grep -qi 'open each' "$ROOT/$surface"; then bad "open-each in $surface"; else ok "no open-each in $surface"; fi
 done
 
-readme="$(cat "$ROOT/README.md")"
-if echo "$readme" | grep -q 'pstack-engineering.md'; then bad "README names a missing essay"; else ok "README has no missing essay"; fi
-echo "$readme" | grep -q 'at most four' && ok "README states the cap" || bad "README missing cap"
+if grep -q 'pstack-engineering.md' "$ROOT/README.md"; then bad "README names a missing essay"; else ok "README has no missing essay"; fi
+grep -q 'at most four' "$ROOT/README.md" && ok "README states the cap" || bad "README missing cap"
 
 if ! command -v python3 >/dev/null 2>&1; then
   bad "python3 required"
@@ -263,9 +257,9 @@ proof="$ROOT/../trust-stack/test/bend-critical.sh"
 if [[ -f "$proof" ]]; then
   proof_out="$(bash "$proof" || true)"
   printf '%s\n' "$proof_out"
-  if printf '%s\n' "$proof_out" | grep -q 'All terms check.'; then
+  if [[ "$proof_out" == *'All terms check.'* ]]; then
     ok "Bend proved the trust laws"
-  elif printf '%s\n' "$proof_out" | grep -q 'bend not installed'; then
+  elif [[ "$proof_out" == *'bend not installed'* ]]; then
     ok "Bend absent; trust laws not proved"
   else
     bad "Bend proof of the trust laws"

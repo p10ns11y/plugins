@@ -227,7 +227,7 @@ classify_prompt += "craft (a settled conversation needs a spec before code).\n";
 classify_prompt += "An alignment name loads aihero-map. Fetch https://www.aihero.dev/skills.md. The Claude plugin is Claude Code only. Fog across sessions stays eva-emptiness, then mission-map once the destination is named. Each builder card still goes through steer-log.\n";
 classify_prompt += "confidence is high, med, or low. low means the closed decision is not safe to branch on.\n";
 classify_prompt += "Do not emit clt-dual-load. Do not invent ids.\n";
-classify_prompt += "playbook is one of: investigation, bug-fix, perf-issue, hillclimb, runtime-forensics, trace-forensics, feature, refactoring, prototype, visual-parity, authoring-a-skill, eval, babysit, shipping, autonomous-run, orchestrate, autopilot-full, autopilot-stack, session-pickup, pause-safely, multi-phase-plan, worktree-cleanup, figure-it-out, skip.\n";
+classify_prompt += "playbook is one of: investigation, bug-fix, perf-issue, hillclimb, runtime-forensics, trace-forensics, feature, refactoring, prototype, visual-parity, authoring-a-skill, eval, babysit, shipping, autonomous-run, autopilot-full, autopilot-stack, session-pickup, pause-safely, multi-phase-plan, worktree-cleanup, opening-a-pr, figure-it-out, skip.\n";
 classify_prompt += "hitl is none, or a short reason if the goal needs secrets, production, irreversible git, CV promote, unknown authorization, or a money, legal, or health act.\n";
 classify_prompt += "Do not choose model effort. bin/route --signals sets effort and a one-line reason from the task.\n";
 
