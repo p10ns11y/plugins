@@ -54,6 +54,23 @@ if echo "$rule" | grep -q 'quantum, orbit, GPU'; then bad "cursor rule still lum
 echo "$rhai" | grep -q 'agent(' && ok "workflow calls agent" || bad "workflow missing agent("
 echo "$rhai" | grep -q 'complete(' && ok "workflow calls complete" || bad "workflow missing complete("
 if echo "$rhai" | grep -q 'prompt('; then bad "workflow calls prompt("; else ok "workflow has no prompt("; fi
+playbook_line="$(grep -F 'playbook is one of:' "$ROOT/.grok/workflows/intelli-route.rhai" || true)"
+if [[ -z "$playbook_line" ]]; then
+  bad "workflow missing playbook list"
+else
+  for name in investigation bug-fix perf-issue hillclimb runtime-forensics trace-forensics feature refactoring prototype visual-parity authoring-a-skill eval babysit shipping autonomous-run autopilot-full autopilot-stack session-pickup pause-safely multi-phase-plan worktree-cleanup opening-a-pr figure-it-out skip; do
+    if [[ "$playbook_line" == *"$name"* ]]; then
+      ok "workflow playbook $name"
+    else
+      bad "workflow playbook list missing $name"
+    fi
+  done
+  if [[ "$playbook_line" == *orchestrate* ]]; then
+    bad "workflow still lists removed orchestrate playbook"
+  else
+    ok "workflow dropped orchestrate playbook"
+  fi
+fi
 
 cc_when='a closed decision that must be corroborated'
 manifest="$(cat "$ROOT/manifest.json")"
