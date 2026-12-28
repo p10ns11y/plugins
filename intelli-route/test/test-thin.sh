@@ -76,8 +76,6 @@ else
     ok "workflow dropped orchestrate playbook"
   fi
 fi
-grep -Fq 'If no playbook fits, set playbook to skip and tell the acting agent to load the figure-it-out skill' "$rhai_file" && ok "classify routes unmatched work to figure-it-out" || bad "classify missing unmatched figure-it-out instruction"
-grep -Fq 'If route is light and playbook is skip: load the figure-it-out skill' "$rhai_file" && ok "act loads figure-it-out when playbook is skip" || bad "act missing figure-it-out skip instruction"
 
 cc_when='a closed decision that must be corroborated'
 grep -Fq "$cc_when" "$rhai_file" && ok "workflow names concordance" || bad "workflow missing concordance when"

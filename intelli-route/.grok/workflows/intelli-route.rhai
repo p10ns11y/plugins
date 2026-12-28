@@ -228,7 +228,6 @@ classify_prompt += "An alignment name loads aihero-map. Fetch https://www.aihero
 classify_prompt += "confidence is high, med, or low. low means the closed decision is not safe to branch on.\n";
 classify_prompt += "Do not emit clt-dual-load. Do not invent ids.\n";
 classify_prompt += "playbook is one of: investigation, bug-fix, perf-issue, hillclimb, runtime-forensics, trace-forensics, feature, refactoring, prototype, visual-parity, authoring-a-skill, eval, babysit, shipping, autonomous-run, autopilot-full, autopilot-stack, session-pickup, pause-safely, multi-phase-plan, worktree-cleanup, opening-a-pr, skip.\n";
-classify_prompt += "If no playbook fits, set playbook to skip and tell the acting agent to load the figure-it-out skill, or the house row in pstack-map if pstack is not installed.\n";
 classify_prompt += "hitl is none, or a short reason if the goal needs secrets, production, irreversible git, CV promote, unknown authorization, or a money, legal, or health act.\n";
 classify_prompt += "Do not choose model effort. bin/route --signals sets effort and a one-line reason from the task.\n";
 
@@ -362,7 +361,6 @@ act_prompt += "\nIf hitl is not none: do not edit, push, spend, or call a tool t
 act_prompt += "If route is empty: write knowns, unknowns, one idk, disprove_with, and ActOrAsk. Unknown authorization stays Ask. No --always-approve and no --yolo. verify_cmd is empty.\n";
 act_prompt += "If route is tstack: follow tomato-loop for one block and one Do. Do not start a repo playbook. Send, pay, or sign stays hitl.\n";
 act_prompt += "If route is light: follow that one playbook. pstack poteto-mode if it is installed, otherwise the house row in pstack-map/skills/pstack-map/references/map.md. Take the first bounded step. Reversible edits may proceed.\n";
-act_prompt += "If route is light and playbook is skip: load the figure-it-out skill if pstack is installed, otherwise the house row in pstack-map/skills/pstack-map/references/map.md.\n";
 act_prompt += "If split-machine is in the URL list, emit its Split card before the engineering step. Do not run a quantum device or a dense training job from this workflow. The card's next step is the action.\n";
 act_prompt += "If trust-stack is in the URL list, emit its Trust card. Verification is a command you run. Do not merge or push. A repeated bad pattern is deleted and moved to an earlier layer, not explained in a comment.\n";
 act_prompt += "If concordance is in the URL list, that skill emits its card. This workflow does not decide agreement.\n";
