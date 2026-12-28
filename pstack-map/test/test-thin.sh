@@ -22,6 +22,7 @@ need skills/pstack-map/SKILL.md
 need skills/pstack-map/references/map.md
 need skills/pstack-map/references/models.md
 need skills/pstack-map/references/handover.md
+need skills/pstack-map/references/ub-mode.md
 
 # Must not vendor pstack
 if [[ -d "$ROOT/skills/poteto-mode" ]]; then bad "poteto-mode vendored"; else ok "no poteto-mode copy"; fi
@@ -40,6 +41,7 @@ notice="$(cat "$ROOT/NOTICE.md")"
 echo "$notice" | grep -q 'Lauren Tan' && ok "NOTICE: Lauren Tan" || bad "NOTICE missing Lauren Tan"
 echo "$notice" | grep -q 'Copyright (c) 2026 Lauren Tan' && ok "NOTICE: pstack copyright" || bad "NOTICE missing pstack copyright"
 echo "$notice" | grep -qi 'does not copy' && ok "NOTICE: does not copy" || bad "NOTICE should refuse copy"
+echo "$notice" | grep -q 'aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb' && ok "NOTICE: upstream SHA" || bad "NOTICE missing upstream SHA"
 
 skill="$(cat "$ROOT/skills/pstack-map/SKILL.md")"
 echo "$skill" | grep -q 'Lauren Tan' && ok "skill credits" || bad "skill missing credit"
@@ -65,10 +67,23 @@ models="$(cat "$ROOT/skills/pstack-map/references/models.md")"
 echo "$models" | grep -q 'pstack-models.mdc' && ok "models: mdc path" || bad "models missing mdc path"
 echo "$models" | grep -q 'setup-pstack' && ok "models: upstream pointer" || bad "models missing upstream pointer"
 echo "$models" | grep -q 'refactoring' && ok "models: CG coding map" || bad "models missing CG coding map"
+echo "$models" | grep -q 'aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb' && ok "models: upstream SHA" || bad "models missing upstream SHA"
+echo "$models" | grep -q 'claude-opus-5-5-xhigh-fast' && ok "models: Opus-first default" || bad "models missing Opus-first default"
+if echo "$models" | grep -q 'hardest tasks'; then bad "models still names retired hardest tasks"; else ok "models dropped retired hardest tasks"; fi
+if echo "$models" | grep -q 'e73df471'; then bad "models still pins e73df471"; else ok "models dropped old pin"; fi
+
+map="$(cat "$ROOT/skills/pstack-map/references/map.md")"
+echo "$map" | grep -q 'opening-a-pr' && ok "map: opening-a-pr" || bad "map missing opening-a-pr"
+echo "$map" | grep -q 'no-prose' && ok "map: no-prose" || bad "map missing no-prose"
+echo "$map" | grep -q 'reframe' && ok "map: reframe" || bad "map missing reframe"
+echo "$map" | grep -q 'statechart' && ok "map: statechart" || bad "map missing statechart"
+echo "$map" | grep -q 'principle-encode-lessons-in-structure' && ok "map: principles listed" || bad "map missing principles"
+if echo "$map" | grep -q '| orchestrate |'; then bad "map still routes removed orchestrate playbook"; else ok "map dropped orchestrate playbook"; fi
 
 handover="$(cat "$ROOT/skills/pstack-map/references/handover.md")"
 echo "$handover" | grep -q 'contract' && ok "handover: contract" || bad "handover missing contract"
 echo "$handover" | grep -q 'hop' && ok "handover: hop" || bad "handover missing hop"
+echo "$handover" | grep -q 'worker.md' && ok "handover: worker.md" || bad "handover missing worker.md"
 
 stale_rx='claude-fable|composer-2\.5|fable-5-thinking|sol-max.*fable|sol/fable'
 scan="$(cat "$ROOT/skills/pstack-map/SKILL.md" "$ROOT/skills/pstack-map/references/map.md" "$ROOT/README.md")"
