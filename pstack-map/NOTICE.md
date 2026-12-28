@@ -13,6 +13,8 @@ pstack is created by **Lauren Tan** ([poteto](https://x.com/poteto); React core;
 - Source: https://github.com/cursor/plugins/tree/main/pstack
 - License: MIT, Copyright (c) 2026 Lauren Tan
 - Plugin id: `pstack` (`/poteto-mode`, principles, how/why/unslop, …)
+- Synced map pin: pstack 0.15.51 at `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb` (2026-12-04)
+- Prior map pin: pstack 0.15.32 at `e73df471cd4bd918367e99f3dd9c51bd53ddf5f0`
 
 This repository **does not copy** pstack skill bodies, playbooks, agents, or automations. Names of public playbooks and principles appear in the map so Grok can **load installed pstack** or fall back to house skills.
 

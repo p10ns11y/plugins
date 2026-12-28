@@ -55,7 +55,7 @@ SkillLoad ≔ description-match ∨ /pstack-map
 
 | Move into this repo | Keep upstream | Skip on Grok |
 |---------------------|---------------|--------------|
-| this map + HITL override | 21 principles, 22 playbooks, unslop, how, why, architect, arena, swarm, … | Graphite merge-when-ready, benny, overnight yolo land, automate-me, make-bot-ui |
+| this map + HITL override | 24 principles, 22 playbooks, unslop, how, why, architect, arena, swarm, … | Graphite merge-when-ready, benny, overnight yolo land, automate-me, make-bot-ui |
 
 Worth copying later only if: (1) pstack is **not** installable on the host, **and** (2) one leaf has no house owner. Then copy **one** file, keep Lauren Tan copyright, SHA in NOTICE. Default: **do not copy**.
 
@@ -83,11 +83,14 @@ Worth copying later only if: (1) pstack is **not** installable on the host, **an
 | interrogate | review + adversarial-audit |
 | babysit | pr-babysit |
 | shipping | tidy-commit-push; PR body is a picture, a before and an after, then door and blast radius; **no** auto-push |
-| autonomous / orchestrate / autopilot-* | CG budgets; HITL on land |
+| autonomous / autopilot-* | CG budgets; HITL on land |
+| figure-it-out | CG PLAN + VERIFY when no playbook fits |
 | authoring a skill | portable-skill-author + skill-design-principles |
 | session pickup / pause | agent-orchestrator resume (gap only) |
 | worktree cleanup | git-worktrees |
+| opening a PR | this repo PR template; ready, not draft; **no** auto-push |
 | unslop / technical-writing | unslop if installed; else short formal English |
+| no-prose / reframe / statechart | load if installed; else encode checks, name the problem, or draw the proof |
 
 ---
 
@@ -130,7 +133,7 @@ Worth copying later only if: (1) pstack is **not** installable on the host, **an
 | hubris / overbuild | odysseus-navigator | optional after Map |
 | dump rewrite | control-feeder | after Feed, map playbook |
 | workers / worktrees | agent-orchestrator · git-worktrees | name, do not restate |
-| handover contract + hop | this map · [handover.md](references/handover.md) | one row per handoff |
+| handover contract + hop | this map · [handover.md](references/handover.md) | one row per handoff; pstack workers read `worker.md` first |
 | red test first (feature, bug-fix) | this map · [ub-mode.md](references/ub-mode.md) | test-only commit before code |
 | pstack playbooks / principles | installed **pstack** | load; never paste |
 

@@ -2,7 +2,7 @@
 
 Playbook **map** from [Cursor pstack](https://github.com/cursor/plugins/tree/main/pstack) by **Lauren Tan** (poteto). MIT.
 
-pstack stays the source of truth. This plugin does **not** copy playbooks, principles, or agents. Alignment names are `aihero-map`.
+pstack stays the source of truth. This plugin does **not** copy playbooks, principles, or agents. Alignment names are `aihero-map`. The map pin is pstack 0.15.51 at `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`.
 
 ```text
   /pstack-map     match playbook → load pstack or house fallback
@@ -13,7 +13,7 @@ pstack stays the source of truth. This plugin does **not** copy playbooks, princ
 
 | Copy into this repo? | Why |
 |----------------------|-----|
-| **No** — 21 principles, 22 playbooks, unslop/how/why, poteto-mode | Already installable; informal first-person; Cursor Graphite; would drift |
+| **No** — 24 principles, 22 playbooks, unslop/how/why, poteto-mode | Already installable; informal first-person; Cursor Graphite; would drift |
 | **No** — benny, automate-me, make-bot-ui | Cursor/Slack/personal |
 | **Yes** — this map, HITL override, NOTICE | Grok house style (formal, short); credits; A2 HITL vs “never block” |
 
@@ -69,5 +69,6 @@ skills/pstack-map/   # map SoT
   references/map.md
   references/models.md
   references/handover.md
+  references/ub-mode.md
 test/test-thin.sh
 ```
